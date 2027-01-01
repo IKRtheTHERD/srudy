@@ -14,12 +14,15 @@ type Dict = {
   end: { title: string; text: string; address: string; directions: string; talk: string }
   say: Record<string, string>
   noWebgl: string
+  brand: string; city: string; tagline: string; concept: string; credits: string; conceptAlt: string
+  map: { title: string; text: string }
+  exterior: { title: string; text: string }
 }
 const en: Dict = {
   title: 'Four floors, one happy place', soon: 'Opening soon',
   intro: 'A cafe, a gym, a gymnastics hall and a kids’ playground, all in one building in Sulaymaniyah.',
   enterSound: 'Enter with sound', enterQuiet: 'Enter without sound', loading: 'Building your floors',
-  scroll: 'Scroll to open the building', hint: 'Drag to look around. Tap the people and the glowing rings.',
+  scroll: 'Scroll to fly in', hint: 'Drag to look around. Tap the people and the glowing rings.',
   soundOn: 'Turn sound on', soundOff: 'Turn sound off', language: 'Language', floorsNav: 'Floors', outside: 'Outside',
   floors: {
     cafe: { name: 'Cafe', text: 'Come in, sit down, stay a while. Meet a friend here, or enjoy a quiet coffee while the kids play upstairs.' },
@@ -41,13 +44,16 @@ const en: Dict = {
     rings: 'Watch this one!', beam: 'Don’t look down…', flipper: 'Wheeee!', coach: 'Point those toes!', trampoline: 'Higher! Higher!', stretch: 'Breathe and reach.',
     slider: 'Again! Again!', swing: 'Push me higher!', pit: 'Find me if you can!', seesaw: 'Up you go!', chase: 'You can’t catch me!', truck: 'Beep beep!', builder: 'It’s a castle!', balls: 'Splash!',
   },
+  brand: 'Happy Land', city: 'Sulaymaniyah', tagline: 'Build a Happier Life', concept: 'Interior concept. The building is still being finished.', credits: 'Credits', conceptAlt: 'Interior concept',
+  map: { title: 'Near Mawlana', text: 'South-west of the city centre, just off the Malik Mahmud Ring Road.' },
+  exterior: { title: 'One building, four worlds', text: 'Glass and dark stone on the outside. A different kind of happy on every floor.' },
   noWebgl: 'Your browser cannot show the 3D building, but here is everything inside it.',
 }
 const ar: Dict = {
   title: 'أربعة طوابق ومكان واحد للسعادة', soon: 'الافتتاح قريبًا',
   intro: 'مقهى ونادٍ رياضي وصالة جمباز وملعب للأطفال، كلها في مبنى واحد في السليمانية.',
   enterSound: 'ادخل مع الصوت', enterQuiet: 'ادخل بدون صوت', loading: 'نجهّز الطوابق',
-  scroll: 'مرّر لفتح المبنى', hint: 'اسحب لتنظر حولك، واضغط على الأشخاص والحلقات المضيئة.',
+  scroll: 'مرّر للاقتراب', hint: 'اسحب لتنظر حولك، واضغط على الأشخاص والحلقات المضيئة.',
   soundOn: 'تشغيل الصوت', soundOff: 'إيقاف الصوت', language: 'اللغة', floorsNav: 'الطوابق', outside: 'الخارج',
   floors: {
     cafe: { name: 'المقهى', text: 'تفضّل بالدخول واجلس على راحتك. التقِ بصديق، أو استمتع بقهوة هادئة بينما يلعب الأطفال في الأعلى.' },
@@ -69,13 +75,16 @@ const ar: Dict = {
     rings: 'شاهدوا هذه!', beam: 'لا تنظر إلى الأسفل…', flipper: 'ييييه!', coach: 'مدّ أصابع قدميك!', trampoline: 'أعلى! أعلى!', stretch: 'تنفّس وتمدّد.',
     slider: 'مرة أخرى!', swing: 'ادفعني أعلى!', pit: 'ابحثوا عني!', seesaw: 'هيّا إلى الأعلى!', chase: 'لن تمسك بي!', truck: 'بيب بيب!', builder: 'إنها قلعة!', balls: 'طششش!',
   },
+  brand: 'هابي لاند', city: 'السليمانية', tagline: 'ابنِ حياةً أسعد', concept: 'تصميم داخلي مقترح، فالمبنى لا يزال قيد الإنجاز.', credits: 'المصادر', conceptAlt: 'تصميم داخلي مقترح',
+  map: { title: 'قرب مولانا', text: 'جنوب غرب مركز المدينة، بجوار شارع ملك محمود الدائري.' },
+  exterior: { title: 'مبنى واحد وأربعة عوالم', text: 'زجاج وحجر داكن من الخارج، وسعادة مختلفة في كل طابق.' },
   noWebgl: 'متصفحك لا يستطيع عرض المبنى ثلاثي الأبعاد، لكن إليك كل ما بداخله.',
 }
 const ckb: Dict = {
   title: 'چوار نهۆم، یەک شوێنی دڵخۆش', soon: 'بەم زووانە دەکرێتەوە',
   intro: 'کافێ، هۆڵی وەرزشی، هۆڵی جمناستیک و یاریگای منداڵان، هەموویان لە یەک باڵەخانەدا لە سلێمانی.',
   enterSound: 'بە دەنگەوە بچۆ ژوورەوە', enterQuiet: 'بەبێ دەنگ بچۆ ژوورەوە', loading: 'نهۆمەکان ئامادە دەکەین',
-  scroll: 'بڕۆ خوارەوە بۆ کردنەوەی باڵەخانەکە', hint: 'ڕایبکێشە بۆ ئەوەی دەوروبەر ببینیت. دەست لە کەسەکان و ئەڵقە درەوشاوەکان بدە.',
+  scroll: 'بڕۆ خوارەوە بۆ نزیکبوونەوە', hint: 'ڕایبکێشە بۆ ئەوەی دەوروبەر ببینیت. دەست لە کەسەکان و ئەڵقە درەوشاوەکان بدە.',
   soundOn: 'دەنگ بکەرەوە', soundOff: 'دەنگ دابخە', language: 'زمان', floorsNav: 'نهۆمەکان', outside: 'دەرەوە',
   floors: {
     cafe: { name: 'کافێ', text: 'فەرموو وەرە ژوورەوە و دابنیشە. لێرە هاوڕێیەک ببینە، یان لە کاتی یاریکردنی منداڵەکان لە سەرەوە قاوەیەکی هێمن بخۆرەوە.' },
@@ -97,6 +106,9 @@ const ckb: Dict = {
     rings: 'سەیری ئەمە بکەن!', beam: 'سەیری خوارەوە مەکە…', flipper: 'هەی هەی!', coach: 'پەنجەکانی پێت ڕێک بکە!', trampoline: 'بەرزتر! بەرزتر!', stretch: 'هەناسە بدە و خۆت بکێشە.',
     slider: 'دووبارە! دووبارە!', swing: 'بەرزتر پاڵم پێوە بنێ!', pit: 'بمدۆزنەوە!', seesaw: 'دەی بۆ سەرەوە!', chase: 'ناتوانیت بمگریت!', truck: 'بیپ بیپ!', builder: 'ئەمە قەڵایە!', balls: 'شڵپ!',
   },
+  brand: 'هاپی لاند', city: 'سلێمانی', tagline: 'ژیانێکی دڵخۆشتر بنیات بنێ', concept: 'دیزاینی ناوەوە پێشنیازە، باڵەخانەکە هێشتا تەواو نەبووە.', credits: 'سەرچاوەکان', conceptAlt: 'دیزاینی پێشنیازکراوی ناوەوە',
+  map: { title: 'نزیک مەولانا', text: 'باشووری ڕۆژئاوای ناوەندی شار، لە تەنیشت شەقامی بازنەیی مەلیک مەحمود.' },
+  exterior: { title: 'یەک باڵەخانە، چوار جیهان', text: 'لە دەرەوە شووشە و بەردی تاریک، لە هەر نهۆمێکیش دڵخۆشییەکی جیاواز.' },
   noWebgl: 'وێبگەڕەکەت ناتوانێت باڵەخانە سێ ڕەهەندییەکە پیشان بدات، بەڵام ئەمە هەموو ئەو شتانەیە کە تێیدایە.',
 }
 export const dict: Record<Lang, Dict> = { en, ar, ckb }

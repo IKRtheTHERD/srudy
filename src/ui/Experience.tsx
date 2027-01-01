@@ -8,9 +8,10 @@ import { audio } from '@/lib/audio'
 import { floors, mapsUrl, site, type ContactFloor } from '@/lib/config'
 import { dict, isRtl, langs, type Lang } from '@/lib/i18n'
 import { set, useApp } from '@/lib/store'
-import { buildTimeline, stops, TOTAL } from '@/lib/world'
+import { buildTimeline, stops, target, TOTAL } from '@/lib/world'
 import { Down, FloorIcon, Logo, Pin, SoundIcon } from './bits'
 import Contact from './Contact'
+import Fallback from './Fallback'
 
 const Scene = dynamic(() => import('@/scene/Scene'), { ssr: false })
 class Guard extends Component<{ children: ReactNode }> {
@@ -27,12 +28,12 @@ export default function Experience() {
 
   useEffect(() => {
     const el = document.createElement('canvas'), gl = el.getContext('webgl2')
-    const small = matchMedia('(pointer: coarse)').matches || innerWidth < 760 || (navigator.hardwareConcurrency ?? 8) <= 4
+    const small = matchMedia('(pointer: coarse)').matches || innerWidth < 760 || (navigator.hardwareConcurrency ?? 8) < 4
     const q = new URLSearchParams(location.search)
     let saved: string | null = null
     try { saved = localStorage.getItem('lang') } catch {}
-    set({ quality: q.has('hq') ? 'high' : small || q.has('lq') ? 'low' : 'high', webgl: !!gl, ...(saved && langs.some((l) => l.id === saved) ? { lang: saved as Lang } : {}) })
-    if (!gl) { set({ ready: true }); setBoot(true); return }
+    set({ quality: q.has('hq') ? 'high' : small || q.has('lq') ? 'low' : 'high', webgl: !!gl && !q.has('nogl'), ...(saved && langs.some((l) => l.id === saved) ? { lang: saved as Lang } : {}) })
+    if (!gl || q.has('nogl')) { set({ ready: true }); setBoot(true); return }
     gl.getExtension('WEBGL_lose_context')?.loseContext()
     // Signs are painted with these fonts, so wait for them before building the scene
     Promise.race([Promise.all(['600 54px "Outfit Variable"', '270px Yellowtail'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 4000))]).catch(() => {}).then(() => setBoot(true))
@@ -43,7 +44,6 @@ export default function Experience() {
 
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = rtl ? 'rtl' : 'ltr' }, [lang, rtl])
   useEffect(() => { document.documentElement.classList.toggle('locked', webgl && !entered); if (entered) lenis.current?.start(); else { scrollTo(0, 0); lenis.current?.stop() } }, [entered, webgl])
-  useEffect(() => { audio.section(section) }, [section])
 
   useEffect(() => {
     if (!boot || !webgl || !track.current) return
@@ -57,10 +57,14 @@ export default function Experience() {
     return () => { gsap.ticker.remove(raf); kill(); l.destroy(); lenis.current = null }
   }, [boot, webgl])
 
+  const veil = useRef<HTMLDivElement>(null)
   const go = (i: number) => {
-    const max = document.documentElement.scrollHeight - innerHeight
-    lenis.current?.scrollTo((stops[i] / TOTAL) * max, { duration: 2.4, easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) })
+    const max = document.documentElement.scrollHeight - innerHeight, to = (stops[i] / TOTAL) * max, far = Math.abs(stops[i] - target.t)
     audio.sfx('click')
+    // neighbouring floors are one glide apart; anything further is a clean cut instead of a rush through every room
+    if (far < 19 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { lenis.current?.scrollTo(to, { duration: 3.6, easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }); return }
+    const v = veil.current; if (!v) return
+    v.style.opacity = '1'; setTimeout(() => { lenis.current?.scrollTo(to, { immediate: true, force: true }); ScrollTrigger.update(); setTimeout(() => { v.style.opacity = '0' }, 420) }, 330)
   }
   const enter = async (withSound: boolean) => { if (withSound) set({ sound: await audio.toggle(true) }); set({ entered: true }) }
   const setLang = (l: Lang) => { set({ lang: l }); audio.sfx('click'); try { localStorage.setItem('lang', l) } catch {} }
@@ -70,23 +74,16 @@ export default function Experience() {
     </div>
   )
 
-  if (!webgl) return (
-    <main lang={lang} className="min-h-dvh bg-paper px-5 py-8">
-      <div className="mx-auto max-w-3xl"><div className="flex flex-wrap items-center justify-between gap-4"><span className="rounded-2xl bg-coal px-7 py-4"><Logo /></span>{langPicker}</div>
-        <h1 className="mt-10 text-4xl font-semibold">{d.title}</h1><p className="mt-3 text-lg">{d.noWebgl}</p>
-        {floors.map((f) => <section key={f} className="mt-8 flex gap-5"><span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-coal"><FloorIcon id={f} size={44} /></span><div><h2 className="text-2xl font-semibold">{d.floors[f].name}</h2><p className="mt-1 text-lg">{d.floors[f].text}</p>{f !== 'cafe' && <button className="btn btn-dark mt-3" onClick={() => set({ contact: f as ContactFloor })}>{d.contact[f as ContactFloor]}</button>}</div></section>)}
-        <a className="btn btn-gold mt-10" href={mapsUrl} target="_blank" rel="noopener"><Pin />{d.end.directions}</a></div><Contact />
-    </main>
-  )
+  if (!webgl) return <Fallback picker={langPicker} />
 
   const on = (i: number) => entered && section === i
   return (
     <main lang={lang}>
       <div className="scene">{boot && <Guard><Scene /></Guard>}</div>
-      <div ref={track} aria-hidden="true" style={{ height: `${TOTAL * 78 + 100}vh`, pointerEvents: 'none' }} />
+      <div ref={track} aria-hidden="true" style={{ height: '1900vh', pointerEvents: 'none' }} />
 
       <div className="pointer-events-none fixed inset-0 z-20 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
-        <div aria-hidden="true" className="shade absolute inset-0 transition-opacity duration-700" style={{ opacity: on(0) || on(5) ? 1 : 0 }} />
+        <div aria-hidden="true" className="shade absolute inset-0 transition-opacity duration-700" style={{ opacity: on(0) || on(5) || on(6) || on(7) ? 1 : 0 }} />
         <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-5" style={{ opacity: entered ? 1 : 0, visibility: entered ? 'visible' : 'hidden', transition: 'opacity .6s' }}>
           <button onClick={() => go(0)} aria-label={`${site.name}, ${d.outside}`} className="rounded-2xl bg-coal px-5 pb-2 pt-2.5 sm:px-6"><Logo size={0.8} /></button>
           <div className="flex items-center gap-2">{langPicker}
@@ -94,10 +91,17 @@ export default function Experience() {
         </header>
 
         <section className="panel inset-x-5 bottom-[13svh] max-w-[34rem] text-white sm:bottom-[12svh] sm:start-[5vw] sm:end-auto" data-on={on(0)}>
-          <h1 className="text-[clamp(2.5rem,5.4vw,4.6rem)] font-semibold leading-[1.02] tracking-[-.025em] [text-shadow:0_2px_24px_rgb(20_30_60/.55)]">{d.title}</h1>
+          <h1 className="text-[clamp(2.5rem,5.4vw,4.6rem)] font-semibold leading-[1.02] tracking-[-.025em] [text-shadow:0_2px_24px_rgb(20_30_60/.55)]">{d.tagline}</h1>
           <p className="mt-4 max-w-[30rem] text-lg leading-relaxed [text-shadow:0_1px_14px_rgb(20_30_60/.75)] sm:text-xl">{d.intro}</p>
           <button onClick={() => go(1)} className="btn btn-gold mt-6">{d.scroll}<span className="nudge"><Down /></span></button>
         </section>
+
+        {([[6, d.map], [7, d.exterior]] as const).map(([n, x]) => (
+          <section key={n} className="panel inset-x-5 bottom-[13svh] max-w-[27rem] text-white sm:bottom-[12svh] sm:start-[5vw] sm:end-auto" data-on={on(n)}>
+            <h2 className="text-[clamp(2rem,3.6vw,3.1rem)] font-semibold leading-[1.06] tracking-[-.02em] [text-shadow:0_2px_24px_rgb(20_30_60/.55)]">{x.title}</h2>
+            <p className="mt-3 text-lg leading-relaxed [text-shadow:0_1px_14px_rgb(20_30_60/.75)] sm:text-xl">{x.text}</p>
+          </section>
+        ))}
 
         {floors.map((f, i) => (
           <section key={f} className="panel inset-x-3 bottom-[84px] sm:inset-x-auto sm:bottom-auto sm:start-[4vw] sm:top-1/2 sm:w-[21rem] sm:-translate-y-1/2" data-on={on(i + 1)}>
@@ -105,7 +109,8 @@ export default function Experience() {
               <h2 className="whitespace-nowrap text-[1.7rem] font-semibold leading-none sm:text-[1.8rem]"><span className="plate"><span className="pb-1">{d.floors[f].name}</span></span></h2>
               <p className="mt-4 text-[1.05rem] leading-relaxed sm:mt-5 sm:text-[1.12rem]">{d.floors[f].text}</p>
               {f !== 'cafe' && <button className="btn btn-gold mt-4 w-full sm:mt-5" onClick={() => { audio.sfx('click'); set({ contact: f }) }}>{d.contact[f]}</button>}
-              {!touched && <p className="mt-4 text-[15px] leading-snug text-[#5b5f6b]">{d.hint}</p>}
+              {!touched && <p className="mt-4 text-[15px] leading-snug text-[#5b5f6b] max-sm:hidden">{d.hint}</p>}
+              <p className="mt-4 text-[14px] leading-snug text-[#5b5f6b]">{d.concept}</p>
             </div>
           </section>
         ))}
@@ -120,15 +125,18 @@ export default function Experience() {
           <div className="mt-2.5 flex flex-wrap gap-2.5">{(['gym', 'gymnastic', 'playground'] as ContactFloor[]).map((f) => <button key={f} className="btn btn-line !px-4 max-sm:min-h-[46px] max-sm:!px-3" aria-label={d.contact[f]} onClick={() => set({ contact: f })}><FloorIcon id={f} size={28} /><span className="max-sm:text-[15px]">{d.floors[f].name}</span></button>)}</div>
         </section>
 
+        <p className="attrib" dir="ltr" lang="en" style={{ opacity: on(0) || on(6) || on(7) ? 1 : 0 }}>Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Microsoft footprints. Contains modified Copernicus Sentinel data 2026. Terrain: Mapzen/AWS.</p>
         <nav aria-label={d.floorsNav} className="lift absolute inset-x-3 bottom-3 flex overflow-hidden rounded-2xl bg-coal sm:inset-x-auto sm:bottom-auto sm:end-5 sm:top-1/2 sm:-translate-y-1/2 sm:flex-col sm:overflow-visible" style={{ opacity: entered ? 1 : 0, visibility: entered ? 'visible' : 'hidden', transition: 'opacity .6s' }}>
           {[3, 2, 1, 0].map((i) => <button key={i} aria-current={section === i + 1} aria-label={d.floors[floors[i]].name} onClick={() => go(i + 1)} className={i === 3 ? 'sm:rounded-t-2xl' : i === 0 ? 'sm:rounded-b-2xl' : ''}><FloorIcon id={floors[i]} /><span className="tip">{d.floors[floors[i]].name}</span></button>)}
         </nav>
       </div>
 
+      <div ref={veil} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[15] bg-coal opacity-0 transition-opacity duration-300" />
       <div className="scrim fixed inset-0 z-30 flex flex-col items-center justify-end px-5 pb-[9svh] text-center text-white transition-opacity duration-700" style={{ opacity: entered ? 0 : 1, visibility: entered ? 'hidden' : 'visible', transitionProperty: 'opacity, visibility', background: ready ? undefined : '#232a3a' }}>
         <div className="absolute inset-x-0 top-0 flex justify-center p-4 sm:justify-end sm:p-5">{langPicker}</div>
         <div className={ready ? 'rounded-[28px] bg-coal px-12 pb-6 pt-7' : 'pb-6'}><Logo size={ready ? 1.7 : 2.1} /></div>
-        <p className="mt-5 max-w-[34rem] text-lg leading-relaxed sm:text-xl">{d.intro}</p>
+        <p className="mt-5 text-2xl font-semibold sm:text-3xl">{d.tagline}</p>
+        <p className="mt-2 max-w-[34rem] text-lg leading-relaxed sm:text-xl">{d.intro}</p>
         <div className="mt-6 flex min-h-[112px] flex-wrap items-start justify-center gap-3 sm:min-h-[50px]" aria-live="polite">
           {ready ? <><button className="btn btn-gold" onClick={() => enter(true)}><SoundIcon on />{d.enterSound}</button><button className="btn btn-line" onClick={() => enter(false)}>{d.enterQuiet}</button></> : <p className="text-lg text-white/85">{d.loading}…</p>}
         </div>
