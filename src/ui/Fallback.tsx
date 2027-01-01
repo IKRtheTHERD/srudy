@@ -13,7 +13,7 @@ export default function Fallback({ picker }: { picker: ReactNode }) {
   return (
     <main lang={lang} className="min-h-dvh bg-paper">
       <section className="relative grid min-h-[92svh] content-end overflow-hidden bg-coal text-white">
-        <img src="./still/outside.webp" alt={d.brand} className="absolute inset-0 size-full object-cover" /><div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[rgb(16_24_54/.9)] via-[rgb(16_24_54/.25)] to-transparent" />
+        <img src="./still/outside.webp" alt={d.brand} className="absolute inset-0 size-full object-cover" /><div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[rgb(16_24_54/.96)] via-[rgb(16_24_54/.62)] via-45% to-transparent to-85%" />
         <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-5"><span className="rounded-2xl bg-coal px-5 pb-2 pt-2.5"><Logo size={0.8} /></span>{picker}</header>
         <div className="relative mx-auto w-full max-w-6xl px-5 pb-12">
           <h1 className="max-w-[16ch] text-[clamp(2.6rem,6vw,4.8rem)] font-semibold leading-[1.02] tracking-[-.025em]">{d.tagline}</h1>
@@ -33,6 +33,7 @@ export default function Fallback({ picker }: { picker: ReactNode }) {
         ))}
         <section className="mt-20 rounded-[26px] bg-coal p-8 text-white sm:p-12"><h2 className="text-4xl font-semibold">{d.end.title}</h2><p className="mt-3 text-lg">{d.end.text}</p><p className="mt-4 flex items-center gap-3 text-lg font-medium"><Pin />{d.end.address}</p><div className="mt-6">{visit}</div></section>
       </div>
+      <p className="px-5 pb-10 text-center text-[15px]"><a className="underline underline-offset-4" href="./credits.html">{d.credits}</a></p>
       <Contact />
     </main>
   )

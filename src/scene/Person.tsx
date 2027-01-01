@@ -14,6 +14,9 @@ export const HEIGHT: Record<Who, number> = { barista: 1.797, host: 1.587, mona: 
 /** 1 top, 2 bottom, 3 shoes, 4 headscarf */
 export type Tint = Partial<Record<1 | 2 | 3 | 4, string>>
 export const personUrl = (w: Who, high: boolean) => base(`people/${w}${high ? '' : '.lo'}.glb`)
+/** Everyone on a floor, asked for together: components that suspend one after another would otherwise queue up */
+const casts: Who[][] = [['barista', 'host', 'mona', 'lana', 'karwan', 'baba', 'aram', 'shilan'], ['aram', 'coach', 'dilan', 'karwan', 'shilan'], ['aram', 'boyA', 'coach', 'dilan', 'girlA', 'girlB', 'karwan', 'shilan'], ['baba', 'boyA', 'boyB', 'girlA', 'girlB', 'girlC', 'lana', 'mona']]
+export const callCast = (i: number, high: boolean) => casts[i].forEach((w) => useGLTF.preload(personUrl(w, high), false, true))
 export type Act = (r: Rig, t: number, dt: number) => void
 
 const GREY = new Set<Who>(['baba']), BROWN = new Set<Who>(['lana', 'coach', 'girlA', 'boyB'])

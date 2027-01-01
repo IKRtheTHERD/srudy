@@ -35,13 +35,13 @@ function World() {
     return () => cancelAnimationFrame(id)
   }, [built, gl, scene, camera])
   const [need, setNeed] = useState(0)
-  useFrame(() => { const k = Math.min(4, Math.max(0, Math.ceil((target.t - 18) / 16))); if (k > need) setNeed(k) })
+  useFrame(() => { const k = Math.floor((target.t - 20) / 16), bit = k >= 0 && k < 4 ? 1 << k : 0; if ((need | bit) !== need) setNeed(need | bit) })
   const next = useRef(() => setBuilt(true)).current, up = (k: number) => () => setStage((s) => Math.max(s, k))
   const a = useRef([up(4), up(5), up(6), up(7)]).current
   return (
     <>
       <Suspense fallback={null}><Terrain /><Ground /><Marker label={d.brand} place={d.city} /><Suspense fallback={null}><Neighbours /><Shell /><Street /><Loaded on={next} /></Suspense></Suspense>
-      {rooms.map((R, i) => (only < 0 ? stage >= 3 + i || need > i : only === i) && <Suspense key={i} fallback={null}><Storey i={i}><Suspense fallback={null}><R /></Suspense></Storey><Loaded on={a[i]} /></Suspense>)}
+      {rooms.map((R, i) => (only < 0 ? stage >= 3 + i || (need >> i) & 1 : only === i) && <Suspense key={i} fallback={null}><Storey i={i}><Suspense fallback={null}><R /></Suspense></Storey><Loaded on={a[i]} /></Suspense>)}
     </>
   )
 }

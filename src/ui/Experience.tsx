@@ -8,7 +8,7 @@ import { audio } from '@/lib/audio'
 import { floors, mapsUrl, site, type ContactFloor } from '@/lib/config'
 import { dict, isRtl, langs, type Lang } from '@/lib/i18n'
 import { set, useApp } from '@/lib/store'
-import { buildTimeline, stops, target, TOTAL } from '@/lib/world'
+import { buildTimeline, stops, target, TOTAL, world } from '@/lib/world'
 import { Down, FloorIcon, Logo, Pin, SoundIcon } from './bits'
 import Contact from './Contact'
 import Fallback from './Fallback'
@@ -64,7 +64,7 @@ export default function Experience() {
     // neighbouring floors are one glide apart; anything further is a clean cut instead of a rush through every room
     if (far < 19 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { lenis.current?.scrollTo(to, { duration: 3.6, easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }); return }
     const v = veil.current; if (!v) return
-    v.style.opacity = '1'; setTimeout(() => { lenis.current?.scrollTo(to, { immediate: true, force: true }); ScrollTrigger.update(); setTimeout(() => { v.style.opacity = '0' }, 420) }, 330)
+    v.style.opacity = '1'; setTimeout(() => { lenis.current?.scrollTo(to, { immediate: true, force: true }); ScrollTrigger.update(); const t0 = performance.now(), show = () => { if (i > 0 && i < 5 && !world.lit[i - 1] && performance.now() - t0 < 9000) setTimeout(show, 120); else v.style.opacity = '0' }; setTimeout(show, 420) }, 330)
   }
   const enter = async (withSound: boolean) => { if (withSound) set({ sound: await audio.toggle(true) }); set({ entered: true }) }
   const setLang = (l: Lang) => { set({ lang: l }); audio.sfx('click'); try { localStorage.setItem('lang', l) } catch {} }
@@ -83,7 +83,7 @@ export default function Experience() {
       <div ref={track} aria-hidden="true" style={{ height: '1900vh', pointerEvents: 'none' }} />
 
       <div className="pointer-events-none fixed inset-0 z-20 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
-        <div aria-hidden="true" className="shade absolute inset-0 transition-opacity duration-700" style={{ opacity: on(0) || on(5) || on(6) || on(7) ? 1 : 0 }} />
+        <div aria-hidden="true" className="shade absolute inset-0 transition-opacity duration-700" style={{ opacity: on(0) || on(5) ? 1 : 0 }} />
         <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-5" style={{ opacity: entered ? 1 : 0, visibility: entered ? 'visible' : 'hidden', transition: 'opacity .6s' }}>
           <button onClick={() => go(0)} aria-label={`${site.name}, ${d.outside}`} className="rounded-2xl bg-coal px-5 pb-2 pt-2.5 sm:px-6"><Logo size={0.8} /></button>
           <div className="flex items-center gap-2">{langPicker}
@@ -97,9 +97,9 @@ export default function Experience() {
         </section>
 
         {([[6, d.map], [7, d.exterior]] as const).map(([n, x]) => (
-          <section key={n} className="panel inset-x-5 bottom-[13svh] max-w-[27rem] text-white sm:bottom-[12svh] sm:start-[5vw] sm:end-auto" data-on={on(n)}>
-            <h2 className="text-[clamp(2rem,3.6vw,3.1rem)] font-semibold leading-[1.06] tracking-[-.02em] [text-shadow:0_2px_24px_rgb(20_30_60/.55)]">{x.title}</h2>
-            <p className="mt-3 text-lg leading-relaxed [text-shadow:0_1px_14px_rgb(20_30_60/.75)] sm:text-xl">{x.text}</p>
+          <section key={n} className="panel inset-x-3 bottom-[104px] max-w-[26rem] rounded-[26px] bg-coal p-5 text-white sm:inset-x-auto sm:bottom-[12svh] sm:start-[4vw] sm:p-7" data-on={on(n)}>
+            <h2 className="text-[clamp(1.7rem,2.6vw,2.3rem)] font-semibold leading-[1.1] tracking-[-.02em]">{x.title}</h2>
+            <p className="mt-2.5 text-[1.08rem] leading-relaxed">{x.text}</p>
           </section>
         ))}
 

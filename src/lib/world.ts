@@ -60,7 +60,7 @@ const inside: Key[][] = [
   ],
   [ // playground: room, swing, slide and ball pit
     { t: 2.6, p: [-2.2, 1.6, 7.6], l: [-1.2, 1.3, -12], f: 54 }, { t: 4.3, p: [-1.6, 1.6, 4.9], l: [-0.8, 1.15, -14], f: 58 }, { t: 6.4, p: [-1.0, 1.5, 3.0], l: [-0.8, 1.1, -14], f: 56 },
-    { t: 8.6, p: [3.0, 1.35, -3.4], l: [5.7, 0.95, -6.4], f: 48 }, { t: 9.9, p: [3.1, 1.32, -3.8], l: [5.7, 0.95, -6.4], f: 46 }, { t: 11.6, p: [-1.5, 1.35, -6.4], l: [-4.3, 0.85, -9.4], f: 50 }, { t: 12.8, p: [-1.7, 1.32, -6.8], l: [-4.3, 0.85, -9.4], f: 48 },
+    { t: 8.6, p: [3.0, 1.35, -3.4], l: [5.7, 0.95, -6.4], f: 48 }, { t: 9.9, p: [3.1, 1.32, -3.8], l: [5.7, 0.95, -6.4], f: 46 }, { t: 11.6, p: [-2.9, 1.3, -2.5], l: [-4.1, 0.85, -6.6], f: 47 }, { t: 12.8, p: [-3.1, 1.25, -2.9], l: [-4.2, 0.85, -6.6], f: 45 },
   ],
 ]
 const doorX = [-3.9, -2.2, -2.2, -2.2]
@@ -88,7 +88,7 @@ export function poseAt(t: number, out: Pose) {
 
 /** Mutable state the 3D scene reads every frame. `t` is the smoothed timeline position */
 export const world = {
-  t: 0, speed: 0, drag: { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0 },
+  t: 0, speed: 0, /** floors whose baked light has arrived */ lit: [false, false, false, false], drag: { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0 },
   /** -1 when outside, otherwise the floor whose people are awake */
   floor: -1, inside: 0, map: 0, grow: 0, night: 0, cam: [0, 0, 0] as V3, look: [0, 0, -1] as V3,
   /** fixed viewpoint for taking stills */

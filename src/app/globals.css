@@ -70,7 +70,7 @@ dialog[open] { animation: pop .3s cubic-bezier(.2,1.2,.4,1); }
 [dir='rtl'] .shade { background: linear-gradient(to left, rgb(14 22 48 / .58), rgb(14 22 48 / .20) 30%, transparent 48%); }
 @media (max-width: 760px) { .shade, [dir='rtl'] .shade { background: linear-gradient(to top, rgb(16 24 54 / .9), rgb(16 24 54 / .55) 45%, transparent 62%); } }
 
-.attrib { position: absolute; inset-inline: 0; bottom: 6px; text-align: center; font-size: 12px; color: #fff; text-shadow: 0 1px 4px rgb(10 16 34 / .9); transition: opacity .4s; padding-inline: 1rem; } .attrib a { text-decoration: underline; }
+.attrib { position: absolute; inset-inline: 0; margin-inline: auto; width: fit-content; max-width: calc(100vw - 1.5rem); bottom: 6px; padding-block: .15rem; border-radius: 8px; background: rgb(16 24 54 / .62); text-align: center; font-size: 12px; color: #fff; transition: opacity .4s; padding-inline: .7rem; } .attrib a { text-decoration: underline; }
 .map-tag { transform: translate(-50%, 14px); white-space: nowrap; background: var(--color-coal); color: #fff; font-weight: 600; font-size: 18px; padding: .35rem 1rem; border-radius: 10px; }
 .city-tag { white-space: nowrap; color: #fff; font-weight: 600; font-size: clamp(22px, 2.6vw, 38px); text-shadow: 0 2px 14px rgb(10 16 34 / .85); }
 @media (max-width: 760px) { .attrib { bottom: 74px; font-size: 11px; } }

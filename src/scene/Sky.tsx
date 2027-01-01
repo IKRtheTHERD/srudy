@@ -54,7 +54,7 @@ export function Sky() {
     light.uDay.value = (1 - n) + n * 0.035; { const k = 0.72 + n * 0.28; light.uLamp.value.setRGB(k * (0.93 + n * 0.07), k * (1 + n * 0.0), k * THREE.MathUtils.lerp([1.3, 1.08, 0.95, 1.14][Math.max(0, w.floor)], 1.08, n)) } // the camera's white balance sits between daylight and the lamps
     l.intensity = SUN_POWER * (1 - THREE.MathUtils.smoothstep(n, 0, 0.55))
     const e = scene.userData.env as THREE.Texture[] | undefined; if (e) { const k = n > 0.5 ? 1 : 0; if (scene.environment !== e[k]) { scene.environment = e[k]; zones[4].env.value = e[k] } }
-    const ins = w.inside, ex = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.92, 1.15, n), [2.5, 2.7, 1.75, 1.65][Math.max(0, w.floor)], ins); gl.toneMappingExposure += (ex - gl.toneMappingExposure) * (1 - Math.exp(-dt * 5)); exposure.v = gl.toneMappingExposure
+    const ins = w.inside, ex = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.92, 1.5, n), [2.5, 2.7, 1.75, 1.65][Math.max(0, w.floor)], ins); gl.toneMappingExposure += (ex - gl.toneMappingExposure) * (1 - Math.exp(-dt * 5)); exposure.v = gl.toneMappingExposure
     // The shadow box hugs what is on screen: one storey indoors, the whole 32 m deep building outdoors
     const c = l.shadow.camera, f = Math.max(0, w.floor), box = ins > 0.01 ? 19.6 : 34, z = ins > 0.01 ? -9.5 : -4, y = ins > 0.01 ? f * FH + 1.5 : 7
     if (c.right !== box) { c.left = -box; c.right = box; c.top = box * (ins > 0.01 ? 0.86 : 0.9); c.bottom = -c.top; c.near = 1; c.far = 130; c.updateProjectionMatrix() }

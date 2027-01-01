@@ -13,6 +13,7 @@ import { floorSign, logoSign } from './materials'
 import { FloorCtx } from './Parts'
 import { BAY, dims, FH, opening } from './plan'
 import { atmos, SKY_GLSL } from './Sky'
+import { callCast } from './Person'
 
 type Inst = { inst: Record<string, number[]> }
 class Json extends THREE.Loader<Inst> { load(u: string, ok: (d: Inst) => void, _?: unknown, bad?: (e: unknown) => void) { loading.itemStart(u); fetch(base(u)).then((r) => r.json()).then(ok, bad).finally(() => loading.itemEnd(u)) } }
@@ -127,13 +128,17 @@ function Mirrors({ list, i }: { list: THREE.Mesh[]; i: number }) {
 function Room({ i, people }: { i: number; people: React.RefObject<THREE.Group | null> }) {
   const g = useRef<THREE.Group>(null), { scene, mirrors } = useStatic(`${i}.glb`, i), high = useApp((s) => s.quality === 'high')
   useEffect(() => { void loadLight(i, high) }, [i, high])
-  useFrame(() => { if (g.current) g.current.visible = shows(i) })
+  useFrame(() => {
+    if (!world.lit[i]) { const z = zones[i], ok = (t: THREE.Texture | null) => !!t && !!(t.image as HTMLImageElement | undefined)?.width; world.lit[i] = z.sLamp.value > 0 && ok(z.lmLamp.value) && ok(z.lmDay.value) }
+    if (g.current) g.current.visible = world.lit[i] && shows(i)
+  })
   useRoomReflections(i, g, people)
   return <group ref={g}><primitive object={scene} /><Props file={`${i}.json`} z={i} />{high && <Mirrors list={mirrors} i={i} />}</group>
 }
 export function Storey({ i, children }: { i: number; children: ReactNode }) {
   const people = useRef<THREE.Group>(null), [near, setNear] = useState(false)
-  useFrame(() => { if (people.current) people.current.visible = world.floor === i; if (!near && zones[i].loaded) setNear(true) })
+  useMemo(() => { useLoader.preload(Json, `${i}.json`); callCast(i, useApp.getState().quality === 'high') }, [i])
+  useFrame(() => { if (people.current) people.current.visible = world.lit[i] && world.floor === i; if (!near && zones[i].loaded) setNear(true) })
   return <FloorCtx.Provider value={i}><group position-y={i * FH}><Room i={i} people={people} />{near && <group ref={people}>{children}</group>}</group></FloorCtx.Provider>
 }
 /** Kerbs, paving, palms, street trees, lamps and parked vehicles */
