@@ -15,7 +15,7 @@ import Cafe from './floors/Cafe'
 import Gym from './floors/Gym'
 import Gymnastic from './floors/Gymnastic'
 import Playground from './floors/Playground'
-import { light, loading, progress } from './gi'
+import { light, loading, progress, zones } from './gi'
 import { Sky } from './Sky'
 import { Ground, Marker, Neighbours, Terrain } from './Terrain'
 
@@ -26,7 +26,7 @@ const q = typeof location === 'undefined' ? null : new URLSearchParams(location.
 function Loaded({ on }: { on: () => void }) { useEffect(on, [on]); return null }
 function World() {
   const [stage, setStage] = useState(0), [built, setBuilt] = useState(false), lang = useApp((s) => s.lang), d = dict[lang], { gl, scene, camera } = useThree()
-  useEffect(() => { if (location.search.includes('stats')) Object.assign(window, { __info: gl.info, __world: world, __target: target, __scene: scene, __cam: camera, __light: light, __audio: audio }) }, [gl, scene, camera])
+  useEffect(() => { if (location.search.includes('stats')) Object.assign(window, { __info: gl.info, __world: world, __target: target, __scene: scene, __cam: camera, __light: light, __zones: zones, __audio: audio }) }, [gl, scene, camera])
   useEffect(() => {
     if (!built) return
     let id = 0, n = 0, t0 = performance.now()

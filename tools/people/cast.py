@@ -5,19 +5,19 @@ DK=(.010,.007,.005);BR=(.045,.022,.011)
 TOPF=(0,0,1,.43)
 ME=dict(caucasian=.7,asian=.15,african=.15)
 CAST={
- 'barista':dict(g=1,age=.5,h=.55,mus=.6,wt=.5,race=ME,skin='young_caucasian_male',tone=(0.774,0.638,0.530),beard=.75,hair='short02',hcol=DK,brow='eyebrow006',wear=[TEE,WP,'shoes04'],tint={TEE:NAVY,WP:(.05,.05,.06)},apron=(.30,.15,.07)),
+ 'barista':dict(g=1,age=.5,h=.55,mus=.6,wt=.5,race=ME,skin='young_caucasian_male',tone=(0.774,0.638,0.530),beard=.75,hair='short02',hcol=DK,brow='eyebrow009',wear=[TEE,WP,'shoes04'],tint={TEE:NAVY,WP:(.05,.05,.06)},apron=(.30,.15,.07)),
  'host':dict(g=0,age=.48,h=.5,race=ME,skin='young_caucasian_female',tone=(0.828,0.706,0.601),hijab=(.50,.40,.30),brow='eyebrow009',wear=[SW,WP,'shoes04'],tint={SW:NAVY,WP:INK},apron=(.30,.15,.07)),
  'mona':dict(g=0,age=.47,h=.45,race=ME,skin='young_caucasian_female',tone=(0.855,0.722,0.624),hijab=(.10,.20,.17),brow='eyebrow010',wear=[SW,SK,'shoes04'],tint={SW:(.55,.47,.38),SK:(.09,.085,.08)}),
  'lana':dict(g=0,age=.46,h=.55,race=ME,skin='young_caucasian_female',tone=(0.873,0.739,0.640),hair='long01',hcol=BR,brow='eyebrow009',wear=[F1,'shoes05'],flat={F1:(TOPF,(.36,.06,.045))}),
- 'karwan':dict(g=1,age=.52,h=.6,race=ME,skin='young_caucasian_male',tone=(0.738,0.596,0.484),beard=.95,hair='short04',hcol=DK,brow='eyebrow006',wear=['male_casualsuit05','shoes01']),
- 'baba':dict(g=1,age=.74,h=.48,wt=.6,race=ME,skin='old_caucasian_male',tone=(0.810,0.664,0.546),beard=.35,bcol=(.3,.29,.28),hair='short01',hcol=(.22,.21,.20),brow='eyebrow006',wear=['male_casualsuit01','shoes01']),
- 'aram':dict(g=1,age=.47,h=.62,mus=.86,wt=.5,race=ME,skin='young_caucasian_male',tone=(0.702,0.554,0.437),beard=.6,hair='short01',hcol=DK,brow='eyebrow006',wear=[TEE,WP,'shoes05'],tint={TEE:(.03,.032,.036),WP:(.11,.115,.125)}),
- 'dilan':dict(g=1,age=.45,h=.5,mus=.72,wt=.45,race=dict(caucasian=.45,asian=.1,african=.45),skin='young_african_male',tone=(1.710,1.386,1.170),hair='short03',hcol=DK,brow='eyebrow006',wear=[PO,WP,'shoes06'],tint={PO:(.035,.16,.035),WP:INK}),
+ 'karwan':dict(g=1,age=.52,h=.6,race=ME,skin='young_caucasian_male',tone=(0.738,0.596,0.484),beard=.95,hair='short04',hcol=DK,brow='eyebrow009',wear=['male_casualsuit05','shoes01']),
+ 'baba':dict(g=1,age=.74,h=.48,wt=.6,race=ME,skin='old_caucasian_male',tone=(0.810,0.664,0.546),beard=.35,bcol=(.3,.29,.28),hair='short01',hcol=(.22,.21,.20),brow='eyebrow009',wear=['male_casualsuit01','shoes01']),
+ 'aram':dict(g=1,age=.47,h=.62,mus=.86,wt=.5,race=ME,skin='young_caucasian_male',tone=(0.702,0.554,0.437),beard=.6,hair='short01',hcol=DK,brow='eyebrow009',wear=[TEE,WP,'shoes05'],tint={TEE:(.03,.032,.036),WP:(.11,.115,.125)}),
+ 'dilan':dict(g=1,age=.45,h=.5,mus=.72,wt=.45,race=dict(caucasian=.45,asian=.1,african=.45),skin='young_african_male',tone=(1.710,1.386,1.170),hair='short03',hcol=DK,brow='eyebrow009',wear=[PO,WP,'shoes06'],tint={PO:(.035,.16,.035),WP:INK}),
  'shilan':dict(g=0,age=.46,h=.52,mus=.62,race=ME,skin='young_caucasian_female',tone=(0.837,0.697,0.593),hijab=(.03,.032,.04),brow='eyebrow009',wear=[SW,WP,'shoes06'],tint={SW:(.16,.20,.28),WP:INK}),
  'coach':dict(g=0,age=.5,h=.58,mus=.6,race=ME,skin='young_caucasian_female',tone=(0.855,0.722,0.616),hair='ponytail01',hcol=BR,brow='eyebrow010',wear=[PO,WP,'shoes05'],tint={PO:NAVY,WP:INK}),
  'girlA':dict(g=0,age=0.145,h=.5,race=ME,skin='young_caucasian_female',tone=(0.900,0.773,0.671),hair='ponytail01',hcol=BR,brow='eyebrow009',wear=[TEE,WP,MJ],tint={TEE:GOLD,WP:NAVY,MJ:WHITE}),
  'girlB':dict(g=0,age=0.115,h=.5,race=ME,skin='young_caucasian_female',tone=(0.900,0.773,0.671),hair='braid01',hcol=DK,brow='eyebrow009',wear=[F1,'shoes05'],flat={F1:(TOPF,(.07,.24,.06))}),
- 'boyA':dict(g=1,age=0.135,h=.5,race=ME,skin='young_caucasian_male',tone=(0.837,0.689,0.577),hair='short02',hcol=DK,brow='eyebrow006',wear=[M4,'shoes06'],flat={M4:(TOPF,(.62,.10,.06))}),
- 'boyB':dict(g=1,age=0.105,h=.5,race=ME,skin='young_caucasian_male',tone=(0.864,0.731,0.624),hair='short02',hcol=BR,brow='eyebrow006',wear=['male_worksuit01','shoes05'],tint={'male_worksuit01':None}),
+ 'boyA':dict(g=1,age=0.135,h=.5,race=ME,skin='young_caucasian_male',tone=(0.837,0.689,0.577),hair='short02',hcol=DK,brow='eyebrow009',wear=[M4,'shoes06'],flat={M4:(TOPF,(.62,.10,.06))}),
+ 'boyB':dict(g=1,age=0.105,h=.5,race=ME,skin='young_caucasian_male',tone=(0.864,0.731,0.624),hair='short02',hcol=BR,brow='eyebrow009',wear=['male_worksuit01','shoes05'],tint={'male_worksuit01':None}),
  'girlC':dict(g=0,age=0.125,h=.52,race=ME,skin='young_caucasian_female',tone=(0.900,0.756,0.647),hair='toigo_blunt_bob_with_bangs',hcol=DK,brow='eyebrow010',wear=[SW,WP,MJ],tint={SW:(.16,.36,.62),WP:(.13,.13,.15),MJ:WHITE}),
 }

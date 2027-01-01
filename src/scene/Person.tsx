@@ -25,13 +25,15 @@ function materialFor(src: THREE.MeshStandardMaterial, zone: number, who: Who, ti
   if (hair) { m.transparent = false; m.alphaTest = 0.42; m.alphaToCoverage = false
     m.side = THREE.DoubleSide; m.userData.key = 'hair' } else { m.side = THREE.FrontSide; m.userData.key = 'skin' }
   const cols = [1, 2, 3, 4].map((i) => new THREE.Color(tint?.[i as 1] ?? '#000')), on = new THREE.Vector4(...[1, 2, 3, 4].map((i) => (tint?.[i as 1] ? 1 : 0)) as [number, number, number, number])
-  return bakeLit(m, zone, false, hair ? undefined : (s) => {
+  return bakeLit(m, zone, false, hair ? (s) => { // mip levels thin the brows out: keep their cover at a distance
+    s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if(vMapUv.x>.75 && vMapUv.y<.3334) { diffuseColor.a = min(1., diffuseColor.a*1.9); diffuseColor.rgb += vec3(.022,.014,.009); }')
+  } : (s) => {
     Object.assign(s.uniforms, { tC: { value: cols }, tOn: { value: on }, uFill: { value: who === 'barista' ? 1.9 : 1.12 }, tH: { value: new THREE.Color(GREY.has(who) ? '#3d3a37' : BROWN.has(who) ? '#2a180e' : '#0b0807') } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float _part; varying float vPart;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vPart = _part;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPart; uniform vec3 tC[4], tH; uniform vec4 tOn; uniform float uFill;').replace('irradiance += giE*PI;', 'irradiance += giE*PI*uFill;') // the light grid is coarse: a little more for whoever stands right under a lamp
       // cloth can be re-dyed per person: keep the weave and folds, swap the hue
       .replace('#include <map_fragment>', `#include <map_fragment>
-        float sc = smoothstep(.1,.9,-vPart); diffuseColor.rgb = mix(diffuseColor.rgb, tH, sc*.94); float pk = floor(vPart+.5); if(pk>4.5) pk = 0.; vec4 sel = vec4(pk==1.,pk==2.,pk==3.,pk==4.)*tOn; float anyS = dot(sel,vec4(1.)); if(anyS>.5){ vec3 tc = tC[0]*sel.x+tC[1]*sel.y+tC[2]*sel.z+tC[3]*sel.w; float lu = dot(diffuseColor.rgb, vec3(.3,.59,.11)); diffuseColor.rgb = tc*clamp(.55+lu*2.2,.4,1.35); }`)
+        float sc = smoothstep(.1,.9,-vPart); diffuseColor.rgb = mix(diffuseColor.rgb, tH, sc*.94); float pk = floor(vPart+.5); if(pk>4.5) pk = 0.; vec4 sel = vec4(pk==1.,pk==2.,pk==3.,pk==4.)*tOn; float anyS = dot(sel,vec4(1.)); if(pk<.5) diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3,.59,.11))), diffuseColor.rgb, .83); if(anyS>.5){ vec3 tc = tC[0]*sel.x+tC[1]*sel.y+tC[2]*sel.z+tC[3]*sel.w; float lu = dot(diffuseColor.rgb, vec3(.3,.59,.11)); diffuseColor.rgb = tc*clamp(.55+lu*2.2,.4,1.35); }`)
       // a touch of light travelling through skin: softer, redder terminator
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         if(pk<.5){ float rim = pow(1.-saturate(dot(geometryNormal,geometryViewDir)),3.); reflectedLight.indirectDiffuse += diffuseColor.rgb*vec3(.09,.03,.018)*(rim*2.+.35)*min(1.,dot(irradiance,vec3(.12))); }`)
