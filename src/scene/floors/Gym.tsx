@@ -42,12 +42,12 @@ function Boxer() {
     r.hand(0, [0.10, (1.33 + L * 0.02) * k, 0.33 + L * 0.27], [-1, -0.6 * L, 0], [0.5, -1, -0.1]); r.hand(1, [-0.11, (1.33 + R * 0.01) * k, 0.24 + R * 0.38], [1, -0.6 * R, 0], [-0.6, -1, -0.1]); r.grip = [1.25, 1.25]; r.face.smile = 0.1
     r.solve(); gl.forEach((g, i) => inHand(r, i, g.current))
   }
-  return <group position={[-5.9, 0, -13.28]} rotation-y={PI}><Person who="shilan" id="boxer" mark sfx="thud" act={act} />{gl.map((g, i) => <Bit key={i} r={g} m="matcoral" scale={[0.92, 1, 1.2]}><sphereGeometry args={[0.082, 22, 16]} /></Bit>)}<Contact /></group>
+  return <group position={[-5.9, 0, -15.0]}><Person who="shilan" id="boxer" mark sfx="thud" act={act} />{gl.map((g, i) => <Bit key={i} r={g} m="matcoral" scale={[0.92, 1, 1.2]}><sphereGeometry args={[0.082, 22, 16]} /></Bit>)}<Contact /></group>
 }
 const bagG = new THREE.LatheGeometry([[0, -0.6], [0.13, -0.6], [0.172, -0.57], [0.18, -0.5], [0.18, 0.5], [0.172, 0.57], [0.13, 0.6], [0, 0.6]].map(([x, y]) => new THREE.Vector2(x, y)), 36)
 function Bag() {
   const g = useRef<THREE.Group>(null), s = useRef({ a: 0, v: 0, b: 0, w: 0, last: -9 })
-  useTick((t, dt) => { const q = s.current; if (hit.t !== q.last && t - q.last > 0.22) { q.last = hit.t; q.v += 0.55; audio.at('thud', 1, [-5.9, 1.4, -14.2], 0.9) } q.v += (-9.5 * q.a - 1.7 * q.v) * dt; q.a += q.v * dt; q.w += (-9 * q.b - 1.4 * q.w) * dt; q.b += q.w * dt; if (g.current) { g.current.rotation.x = q.a * 0.5; g.current.rotation.z = q.b } })
+  useTick((t, dt) => { const q = s.current; if (hit.t !== q.last && t - q.last > 0.22) { q.last = hit.t; q.v += 0.55; audio.at('thud', 1, [-5.9, 1.4, -14.2], 0.9) } q.v += (-9.5 * q.a - 1.7 * q.v) * dt; q.a += q.v * dt; q.w += (-9 * q.b - 1.4 * q.w) * dt; q.b += q.w * dt; if (g.current) { g.current.rotation.x = -q.a * 0.5; g.current.rotation.z = q.b } })
   return (
     <Tap id="bag" sfx="thud" y={-1.1} mark={-1.25} at={[-5.9, 3.0, -14.2]} hop={false} onTap={() => { s.current.w += 1.1 }}>
       <group ref={g} position={[-5.9, 3.38, -14.2]}><Bit m="blackleather" geo={bagG} position={[0, -1.78, 0]} /><Bit m="gold" position={[0, -1.35, 0]}><cylinderGeometry args={[0.182, 0.182, 0.06, 36]} /></Bit>{[0, 1, 2, 3].map((i) => <Bit key={i} m="steel" geo={chain[i]} />)}<Bit m="steel" geo={rope} /></group>

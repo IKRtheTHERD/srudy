@@ -57,7 +57,8 @@ def shell(floor, walls=('white','white','white'), ceil='ceiling', right=True):
     for a,b in (((X1-.02,0,Z0),(X1,.1,Z1)),((X0,0,Z0),(X0+.02,.1,LZ)),((X0,0,Z0),(X1,.1,Z0+.02))): span('powder',a,b,r=.003)
     # inner lining of the glazed fronts: pier, window upstands and the solid bay at the right, plus a shadow gap under the ceiling
     up=0 if floor=='parquet' else .49; gx=1.25 if floor=='parquet' else 6.32
-    span(walls[0],(X0-.025,0,LZ-.9),(X0,C,LZ),r=0); span(walls[0],(gx,0,Z1),(X1,C,Z1+.025),r=0)
+    hd=3.29 if floor=='parquet' else 3.41
+    span(walls[0],(gx,0,Z1),(X1,C,Z1+.025),r=0); span(walls[0],(X0-.025,hd,LZ),(X0,C,Z1),r=0); span(walls[0],(X0,hd,Z1),(gx,C,Z1+.025),r=0)
     if up: span(walls[0],(X0-.025,0,LZ),(X0,up,Z1),r=0); span(walls[0],(X0,0,Z1),(gx,up,Z1+.025),r=0); span('white',(X0-.2,up,LZ),(X0+.015,up+.02,Z1),r=.003)
     for a,b in (((X1-.014,C-.035,Z0),(X1,C,Z1)),((X0,C-.035,Z0),(X0+.014,C,LZ)),((X0,C-.035,Z0),(X1,C,Z0+.014))): span('powder',a,b,r=0)
     for x in(-6.6,6.6):
@@ -404,8 +405,8 @@ def slide(x,z,h,l,w,m,ry=0):
         for zz,y in pts:
             for px,py in prof: V.append((px,y+py+.06,zz))
         for i in range(len(pts)-1):
-            for j in range(n): a=i*n+j;b_=i*n+(j+1)%n; F.append((a,b_,b_+n,a+n))
-        F.append(tuple(range(n))[::-1]);F.append(tuple(range((len(pts)-1)*n,len(pts)*n))); mesh(m,V,F)
+            for j in range(n): a=i*n+j;b_=i*n+(j+1)%n; F.append((a,a+n,b_+n,b_))
+        F.append(tuple(range(n)));F.append(tuple(range((len(pts)-1)*n,len(pts)*n))[::-1]); mesh(m,V,F)
 def playground():
     shell('playfloor',walls=('wallsky','white','white'))
     # curved colour fields in the floor and hills on the long wall
@@ -486,5 +487,5 @@ def playground():
             cyl('powder',.006,.5,(x,C-.25,z))
         lamp(x,C-.9,z,.7*k,.5*k,55*k,(1,.90,.76))
     for x in(-7.4,-2.4,2.6,7.6):
-        for z in(3.4,-2.2,-7.8,-13.4,-19,-23): cyl('ledcool',.11,.02,(x,C-.01,z),seg=24); lamp(x,C-.04,z,.24,.24,36,(1,.93,.84))
+        for z in(3.4,-2.2,-7.8,-11.7 if x<0 else -13.4,-18.4,-23): cyl('ledcool',.11,.02,(x,C-.01,z),seg=24); lamp(x,C-.04,z,.24,.24,36,(1,.93,.84))
 FLOORS=[cafe,gym,gymnastic,playground]

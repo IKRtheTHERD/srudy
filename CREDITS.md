@@ -39,4 +39,4 @@ Field recordings from Freesound, all CC0, edited in `tools/audio/mix.py`:
 - [OBJGym-Int_GymPlatesDrop_Zus_OwSfx_Hard](https://freesound.org/s/766862/) by ZusIsKing
 
 ## Fonts
-Outfit, Yesteryear and Noto Sans Arabic, SIL Open Font License.
+Outfit, Yellowtail, Vazirmatn and Noto Kufi Arabic, SIL Open Font License.

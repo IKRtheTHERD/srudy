@@ -22,7 +22,7 @@ class Guard extends Component<{ children: ReactNode }> {
 }
 
 export default function Experience() {
-  const { lang, entered, ready, sound, section, touched, webgl } = useApp()
+  const { lang, entered, ready, sound, section, close, touched, webgl } = useApp()
   const d = dict[lang], rtl = isRtl(lang), track = useRef<HTMLDivElement>(null), lenis = useRef<Lenis | null>(null)
   const [boot, setBoot] = useState(false)
 
@@ -104,13 +104,15 @@ export default function Experience() {
         ))}
 
         {floors.map((f, i) => (
-          <section key={f} className="panel inset-x-3 bottom-[84px] sm:inset-x-auto sm:bottom-auto sm:start-[4vw] sm:top-1/2 sm:w-[21rem] sm:-translate-y-1/2" data-on={on(i + 1)}>
+          <section key={f} className="panel inset-x-3 bottom-[84px] sm:inset-x-auto sm:start-[4vw] sm:bottom-[9svh] sm:w-[21rem]" data-on={on(i + 1)}>
             <div className="card p-5 sm:p-7">
               <h2 className="whitespace-nowrap text-[1.7rem] font-semibold leading-none sm:text-[1.8rem]"><span className="plate"><span className="pb-1">{d.floors[f].name}</span></span></h2>
-              <p className="mt-4 text-[1.05rem] leading-relaxed sm:mt-5 sm:text-[1.12rem]">{d.floors[f].text}</p>
+              <div className="fold" data-shut={close}><div>
+                <p className="mt-4 text-[1.05rem] leading-relaxed sm:mt-5 sm:text-[1.12rem]">{d.floors[f].text}</p>
+                {!touched && <p className="mt-4 text-[15px] leading-snug text-[#5b5f6b] max-sm:hidden">{d.hint}</p>}
+                <p className="mt-4 text-[14px] leading-snug text-[#5b5f6b]">{d.concept}</p>
+              </div></div>
               {f !== 'cafe' && <button className="btn btn-gold mt-4 w-full sm:mt-5" onClick={() => { audio.sfx('click'); set({ contact: f }) }}>{d.contact[f]}</button>}
-              {!touched && <p className="mt-4 text-[15px] leading-snug text-[#5b5f6b] max-sm:hidden">{d.hint}</p>}
-              <p className="mt-4 text-[14px] leading-snug text-[#5b5f6b]">{d.concept}</p>
             </div>
           </section>
         ))}
@@ -123,6 +125,7 @@ export default function Experience() {
           <a className="btn btn-gold mt-5" href={mapsUrl} target="_blank" rel="noopener">{d.end.directions}</a>
           <p className="mt-6 font-medium">{d.end.talk}</p>
           <div className="mt-2.5 flex flex-wrap gap-2.5">{(['gym', 'gymnastic', 'playground'] as ContactFloor[]).map((f) => <button key={f} className="btn btn-line !px-4 max-sm:min-h-[46px] max-sm:!px-3" aria-label={d.contact[f]} onClick={() => set({ contact: f })}><FloorIcon id={f} size={28} /><span className="max-sm:text-[15px]">{d.floors[f].name}</span></button>)}</div>
+          <p className="mt-5 text-[15px]"><a className="underline underline-offset-4" href="./credits.html" target="_blank" rel="noopener">{d.credits}</a></p>
         </section>
 
         <p className="attrib" dir="ltr" lang="en" style={{ opacity: on(0) || on(6) || on(7) ? 1 : 0 }}>Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Microsoft footprints. Contains modified Copernicus Sentinel data 2026. Terrain: Mapzen/AWS.</p>

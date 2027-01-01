@@ -23,12 +23,12 @@ function materialFor(src: THREE.MeshStandardMaterial, zone: number, who: Who, ti
     m.side = THREE.DoubleSide; m.userData.key = 'hair' } else { m.side = THREE.FrontSide; m.userData.key = 'skin' }
   const cols = [1, 2, 3, 4].map((i) => new THREE.Color(tint?.[i as 1] ?? '#000')), on = new THREE.Vector4(...[1, 2, 3, 4].map((i) => (tint?.[i as 1] ? 1 : 0)) as [number, number, number, number])
   return bakeLit(m, zone, false, hair ? undefined : (s) => {
-    Object.assign(s.uniforms, { tC: { value: cols }, tOn: { value: on }, tH: { value: new THREE.Color(GREY.has(who) ? '#3d3a37' : BROWN.has(who) ? '#1c100a' : '#0b0807') } })
+    Object.assign(s.uniforms, { tC: { value: cols }, tOn: { value: on }, uFill: { value: who === 'barista' ? 1.9 : 1.12 }, tH: { value: new THREE.Color(GREY.has(who) ? '#3d3a37' : BROWN.has(who) ? '#2a180e' : '#0b0807') } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float _part; varying float vPart;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vPart = _part;')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPart; uniform vec3 tC[4], tH; uniform vec4 tOn;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPart; uniform vec3 tC[4], tH; uniform vec4 tOn; uniform float uFill;').replace('irradiance += giE*PI;', 'irradiance += giE*PI*uFill;') // the light grid is coarse: a little more for whoever stands right under a lamp
       // cloth can be re-dyed per person: keep the weave and folds, swap the hue
       .replace('#include <map_fragment>', `#include <map_fragment>
-        float sc = smoothstep(4.5,8.5,vPart); diffuseColor.rgb = mix(diffuseColor.rgb, tH, sc*.94); float pk = floor(vPart+.5); if(pk>4.5) pk = 0.; vec4 sel = vec4(pk==1.,pk==2.,pk==3.,pk==4.)*tOn; float anyS = dot(sel,vec4(1.)); if(anyS>.5){ vec3 tc = tC[0]*sel.x+tC[1]*sel.y+tC[2]*sel.z+tC[3]*sel.w; float lu = dot(diffuseColor.rgb, vec3(.3,.59,.11)); diffuseColor.rgb = tc*clamp(.55+lu*2.2,.4,1.35); }`)
+        float sc = smoothstep(.1,.9,-vPart); diffuseColor.rgb = mix(diffuseColor.rgb, tH, sc*.94); float pk = floor(vPart+.5); if(pk>4.5) pk = 0.; vec4 sel = vec4(pk==1.,pk==2.,pk==3.,pk==4.)*tOn; float anyS = dot(sel,vec4(1.)); if(anyS>.5){ vec3 tc = tC[0]*sel.x+tC[1]*sel.y+tC[2]*sel.z+tC[3]*sel.w; float lu = dot(diffuseColor.rgb, vec3(.3,.59,.11)); diffuseColor.rgb = tc*clamp(.55+lu*2.2,.4,1.35); }`)
       // a touch of light travelling through skin: softer, redder terminator
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         if(pk<.5){ float rim = pow(1.-saturate(dot(geometryNormal,geometryViewDir)),3.); reflectedLight.indirectDiffuse += diffuseColor.rgb*vec3(.09,.03,.018)*(rim*2.+.35)*min(1.,dot(irradiance,vec3(.12))); }`)
@@ -49,7 +49,7 @@ export function Person({ who, act, pos = [0, 0, 0], rot = 0, id, sfx, mark, tint
     const t = time + seed; rig.reset()
     // everyone breathes, blinks and speaks on their own clock
     rig.torso.x += Math.sin(t * 1.45) * 0.012; const bl = (t * 0.27 + seed) % 1; rig.face.blink = bl < 0.045 ? Math.sin((bl / 0.045) * Math.PI) : 0
-    const sp = Math.max(0, Math.sin(t * 0.55 + seed)) > 0.35 ? talk : 0; rig.face.talk = sp * Math.max(0, noise(t * 3.4, seed)) * 0.9; rig.face.smile = 0.28 + 0.2 * Math.sin(t * 0.3)
+    const sp = Math.max(0, Math.sin(t * 0.55 + seed)) > 0.35 ? talk : 0; rig.face.talk = sp * Math.max(0, noise(t * 3.4, seed)) * 0.9; rig.face.smile = 0.55 + 0.22 * Math.sin(t * 0.3)
     act(rig, t, dt); rig.solve()
   })
   const fig = <group scale={size}><primitive object={rig.root} /></group>

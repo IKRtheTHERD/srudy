@@ -23,8 +23,8 @@ def tree(seed=1,h=5.4,w=2.0):
         for k in range(3): a=rnd.random()*6.28; e=(d+Vector((math.cos(a),rnd.uniform(-.05,.4),math.sin(a)))*.72).normalized(); br(q,e,l*.66,r*.6,n-1)
     br(Vector((0,0,0)),Vector((.02,1,0)).normalized(),h*.36,.10,3)
     for t in tips:
-        for k in range(8):
-            c=t+Vector((rnd.gauss(0,.30),rnd.gauss(.05,.26),rnd.gauss(0,.30))); s=rnd.uniform(.30,.52); e=Euler((rnd.uniform(-1,1),rnd.random()*6.28,rnd.uniform(-.8,.8))).to_matrix(); a,b=e@Vector((s,0,0)),e@Vector((0,s,0))
+        for k in range(21):
+            c=t+Vector((rnd.gauss(0,.34),rnd.gauss(.05,.28),rnd.gauss(0,.34))); s=rnd.uniform(.17,.29); e=Euler((rnd.uniform(-1,1),rnd.random()*6.28,rnd.uniform(-.8,.8))).to_matrix(); a,b=e@Vector((s,0,0)),e@Vector((0,s,0))
             V=[c-a-b,c+a-b,c+a+b,c-a+b]; mesh('leaf',V,[(0,1,2,3)],[(0,0),(1,0),(1,1),(0,1)])
 def lamp():
     cyl('iron',.11,.3,(0,.15,0)); cyl('iron',.055,6.2,(0,3.2,0),r2=.04,seg=14); tube('iron',[(0,6.2,0),(0,6.6,.25),(0,6.72,.9),(0,6.72,1.2)],.03,8); box('iron',(.24,.07,.62),(0,6.70,1.45),r=.02); box('lampglow',(.18,.012,.48),(0,6.66,1.45),r=.004)
@@ -69,13 +69,13 @@ def scene():
         span('paver',(-16.8,-.55,6.4),(14.4,-.345,11.2),r=0); span('paver',(-16.8,-.55,-27.4),(-9.9,-.345,6.5),r=0); span('paver',(9.9,-.55,-27.4),(14.4,-.345,6.5),r=0); span('paver',(-10,-.55,-27.4),(10,-.345,-25.4),r=0)
         kerb(-16.8,11.2,14.4,11.2); kerb(-16.96,-27.4,-16.96,11.3); kerb(14.4,-27.4,14.4,11.3)
         kerb(-17,18.35,34,18.35); kerb(-17,20.55,34,20.55); span('soil',(-17,-.5,18.5),(34,-.36,20.6),r=0)
-        for x in(-13.5,-8.5,0.4,6.2,12.5): 
+        for x in(-13.5,-8.0,0.6,12.3): 
             for a,b in(((x-.62,10.0-.62),(x+.62,10.0-.5)),((x-.62,10.0+.5),(x+.62,10.0+.62)),((x-.62,9.5),(x-.5,10.5)),((x+.5,9.5),(x+.62,10.5))): span('kerb',(a[0],-.36,a[1]),(b[0],-.27,b[1]),r=.01)
             span('soil',(x-.5,-.35,9.5),(x+.5,-.325,10.5),r=0)
-    for i,x in enumerate((-13.5,-8.5,0.4,6.2,12.5)): prop('palm',x,-.33,10,i*1.3,(.92,1.05,.98,1.1,.9)[i])
-    for i in range(9): prop('treeA' if i%2 else 'treeB',-14+i*5.8,-.37,19.55,i*2.1,.78+.1*(i%3))
+    for i,x in enumerate((-13.5,-8.0,0.6,12.3)): prop('palm',x,-.33,10,i*1.3,(.92,1.05,.98,1.05)[i])
+    for i in(0,6,7,8): prop('treeA' if i%2 else 'treeB',-14.5+i*5.8,-.37,19.55,i*2.1,.78+.1*(i%3))
     for x,z,r in((-27.7,19.3,0),(45.1,20.3,1)): prop('palm',x,-.4,z,r,1.2); [prop('shrub_'+'abcd'[k%4],x+math.cos(k*.7)*2.6,-.45,z+math.sin(k*.7)*2.6,k,1.5) for k in range(9)]
     for i in range(70): prop('shrub_'+'abcd'[i%4],-16.5+i*.72,-.37,19.5+(random.random()-.5)*.9,random.random()*6,1.1+random.random()*.5)
-    for i,(x,z,r) in enumerate(((-11,11.9-.9,0),(1.5,11.0,0),(13.6,11.0,0),(27,11.2,0),(-5,20.6,0),(20,20.6,0))): prop('lamp',x,-.34,z,r)
+    for i,(x,z,r) in enumerate(((-11,11.0,0),(-6.0,11.0,0),(14.0,11.0,0),(27,11.2,0),(-14,20.6,0),(25,20.6,0))): prop('lamp',x,-.34,z,r)
     # planting strip on the gravel side
-    for i,(x,z) in enumerate(((20,2),(22,-9),(20,-20),(-22.5,-4),(-22.6,-14),(-22.4,-24),(30,-28),(38,6),(-38,-34),(8,-33),(-6,-34),(56,46),(-8,34),(12,35),(30,33))): prop('treeA' if i%2 else 'treeB',x,-.47,z,i*1.7,.8+.12*(i%4))
+    for i,(x,z) in enumerate(((20,2),(22,-9),(20,-20),(-22.5,-4),(-22.6,-14),(-22.4,-24),(30,-28),(38,6),(-38,-34),(8,-33),(-6,-34),(56,46),(-24,36),(40,44),(-40,30))): prop('treeA' if i%2 else 'treeB',x,-.47,z,i*1.7,.8+.12*(i%4))

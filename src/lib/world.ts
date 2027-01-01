@@ -48,11 +48,11 @@ type Key = { t: number; p: V3; l: V3; f?: number }
 const inside: Key[][] = [
   [ // cafe: room, barista, two friends
     { t: 2.6, p: [-3.9, 1.6, 7.6], l: [-1.6, 1.45, -12], f: 54 }, { t: 4.3, p: [-3.3, 1.62, 4.9], l: [0.4, 1.3, -14], f: 56 }, { t: 6.4, p: [-2.9, 1.6, 2.4], l: [1.6, 1.3, -14], f: 54 },
-    { t: 8.6, p: [4.3, 1.62, -5.6], l: [7.3, 1.2, -7.1], f: 44 }, { t: 9.9, p: [4.6, 1.6, -6.0], l: [7.4, 1.22, -7.1], f: 42 }, { t: 11.6, p: [0.2, 1.3, -6.7], l: [1.9, 0.98, -9.3], f: 44 }, { t: 12.8, p: [0.35, 1.28, -7.2], l: [1.9, 0.98, -9.3], f: 42 },
+    { t: 8.6, p: [4.7, 1.6, -5.7], l: [7.2, 1.3, -7.0], f: 40 }, { t: 9.9, p: [5.0, 1.58, -6.0], l: [7.3, 1.32, -7.0], f: 38 }, { t: 11.6, p: [0.2, 1.3, -6.7], l: [1.9, 0.98, -9.3], f: 44 }, { t: 12.8, p: [0.35, 1.28, -7.2], l: [1.9, 0.98, -9.3], f: 42 },
   ],
   [ // gym: room, bench press, boxing
     { t: 2.6, p: [-2.2, 1.7, 7.6], l: [-0.6, 1.4, -12], f: 54 }, { t: 4.3, p: [-1.8, 1.65, 4.6], l: [0.6, 1.2, -14], f: 56 }, { t: 6.4, p: [-1.4, 1.6, 2.2], l: [0.8, 1.2, -14], f: 54 },
-    { t: 8.6, p: [1.7, 1.4, 0.9], l: [4.4, 0.85, -1.7], f: 44 }, { t: 9.9, p: [2.0, 1.36, 0.6], l: [4.4, 0.85, -1.7], f: 42 }, { t: 11.6, p: [-2.9, 1.5, -11.2], l: [-5.7, 1.25, -14.1], f: 46 }, { t: 12.8, p: [-3.1, 1.48, -11.6], l: [-5.7, 1.25, -14.1], f: 44 },
+    { t: 8.6, p: [1.7, 1.4, 0.9], l: [4.4, 0.85, -1.7], f: 44 }, { t: 9.9, p: [2.0, 1.36, 0.6], l: [4.4, 0.85, -1.7], f: 42 }, { t: 11.6, p: [-2.7, 1.5, -12.5], l: [-5.7, 1.2, -14.7], f: 44 }, { t: 12.8, p: [-2.9, 1.48, -12.8], l: [-5.7, 1.2, -14.7], f: 42 },
   ],
   [ // gymnastics: hall, beam, rings
     { t: 2.6, p: [-2.2, 1.7, 7.6], l: [-0.8, 1.5, -12], f: 54 }, { t: 4.3, p: [-2.0, 1.7, 4.8], l: [0.2, 1.3, -14], f: 58 }, { t: 6.4, p: [-1.6, 1.65, 2.6], l: [0.6, 1.3, -14], f: 56 },
@@ -119,7 +119,8 @@ export function buildTimeline(el: HTMLElement) {
   gsap.registerPlugin(ScrollTrigger)
   const read = (self: ScrollTrigger) => {
     target.t = self.progress * TOTAL
-    const s = sectionAt(target.t); if (s !== useApp.getState().section) { set({ section: s, bubble: null }); world.drag.tYaw = world.drag.tPitch = 0 }
+    const s = sectionAt(target.t), close = s > 0 && s < 5 && target.t - START - LEG * (s - 1) > 7.6; if (close !== useApp.getState().close) set({ close })
+    if (s !== useApp.getState().section) { set({ section: s, bubble: null }); world.drag.tYaw = world.drag.tPitch = 0 }
   }
   const st = ScrollTrigger.create({ trigger: el, start: 'top top', end: 'bottom bottom', onUpdate: read, onRefresh: read })
   return () => st.kill()

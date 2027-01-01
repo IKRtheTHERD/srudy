@@ -23,7 +23,7 @@ const THIN = new Set(['net', 'palm', 'leaf'])
 /** Foliage keeps its cut-out texture and lets some light through */
 function foliage(z: number) {
   const key = '#leaf', have = zones[z].mats.get(key); if (have) return have
-  const m = new THREE.MeshStandardMaterial({ map: tex('tex/leaf.webp', { srgb: true }), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75, color: '#b9c79a' }); m.userData.key = 'leaf'; bakeLit(m, z, false); zones[z].mats.set(key, m); return m
+  const m = new THREE.MeshStandardMaterial({ map: tex('tex/leaf.webp', { srgb: true }), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75, color: '#c4b795' }); m.userData.key = 'leaf'; bakeLit(m, z, false); zones[z].mats.set(key, m); return m
 }
 /** Scanned props come with their own textures: keep those, swap the lighting */
 const adopted = new Map<string, THREE.Material>()
@@ -68,8 +68,8 @@ const glass = () => glassMat ??= new THREE.ShaderMaterial({
   fragmentShader: `varying vec3 vW, vN; uniform float uFade; ${SKY_GLSL}
     void main(){ vec3 v=normalize(vW-cameraPosition), n=normalize(vN); float c=abs(dot(v,n)); if(dot(v,n)>0.) n=-n; vec3 r=reflect(v,n); float f=.05+.95*pow(1.-c,5.); f=clamp(f*1.7+.035,0.,1.);
       // the street and the houses opposite, mirrored
-      vec2 h=vec2(atan(r.x,r.z)*14., r.y); float id=floor(h.x), t=.10+.10*fract(sin(id*12.9898)*43758.5); vec3 sky=skyColor(normalize(vec3(r.x,abs(r.y)+.01,r.z))); vec3 town=mix(vec3(.42,.39,.35)*(.75+.5*fract(sin(id*7.7)*971.)), vec3(.035,.03,.035), uNight); vec3 gr=mix(vec3(.34,.32,.29),vec3(.03),uNight);
-      vec3 c2=r.y<-.02?gr:mix(town,sky,smoothstep(t,t+.02,r.y)); vec3 tint=mix(vec3(.10,.15,.20),vec3(.02,.022,.03),uNight); float a=mix(.20,1.,f)*uFade; gl_FragColor=vec4((c2*f+tint*.20*(1.-f))/max(mix(.20,1.,f),.001), a*smoothstep(.25,1.6,length(vW-cameraPosition)));
+      vec2 h=vec2(atan(r.x,r.z)*14., r.y); float id=floor(h.x), t=.10+.10*fract(sin(id*12.9898)*43758.5); vec3 sky=skyColor(normalize(vec3(r.x,abs(r.y)+.01,r.z))); vec3 town=mix(vec3(.30,.30,.30)*(.75+.5*fract(sin(id*7.7)*971.)), vec3(.035,.03,.035), uNight); vec3 gr=mix(vec3(.15,.155,.16),vec3(.03),uNight);
+      vec3 c2=r.y<-.02?gr:mix(town,sky,smoothstep(t,t+.02,r.y)); vec3 tint=mix(vec3(.05,.10,.16),vec3(.02,.022,.03),uNight); float body=mix(.12,mix(.55,.14,uNight),uFade), a=mix(body,1.,f); gl_FragColor=vec4((c2*f+tint*body*(1.-f))/max(mix(body,1.,f),.001), a*smoothstep(.25,1.6,length(vW-cameraPosition)));
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
  }`,
@@ -77,7 +77,7 @@ const glass = () => glassMat ??= new THREE.ShaderMaterial({
 function Sign({ node, map }: { node: THREE.Object3D; map: THREE.Texture }) {
   const m = useMemo(() => { map.flipY = false; map.needsUpdate = true; const m = new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#fff', roughness: 0.45, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }); m.userData.key = 'sign'; return bakeLit(m, 4, false) }, [map])
   useFrame(() => { m.emissiveIntensity = 0.16 + world.night * 2.3 })
-  useEffect(() => { node.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = m }) }, [node, m])
+  useEffect(() => { node.traverse((o) => { if ((o as THREE.Mesh).isMesh) { (o as THREE.Mesh).material = m; o.castShadow = o.receiveShadow = false } }) }, [node, m])
   return null
 }
 const LEAF = opening(1), GLEAF = opening(0)
@@ -85,13 +85,13 @@ export function Shell() {
   const { scene } = useStatic('ext.glb', 4), doors = useRef<THREE.Group[]>([])
   const signs = useMemo(() => [...[3, 2, 1, 0].map((f) => floorSign(floors[f])), logoSign()], [])
   const moving = useMemo(() => {
-    scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && ((m.material as THREE.Material).name === 'glass' || m.material === glassMat)) { m.material = glass(); m.renderOrder = 4; m.castShadow = false } })
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && ((m.material as THREE.Material).name === 'glass' || m.material === glassMat || (!(m.material as THREE.Material).name && /^(glass|g?leaf)/.test(m.name) && !/sign/.test(m.name)))) { m.material = glass(); m.renderOrder = 4; m.castShadow = false } })
     const take = (n: string) => scene.getObjectByName(n)!, out: { o: THREE.Object3D; i: number; s: number }[] = []
     for (const s of ['L', 'R']) { const d = s === 'L' ? -1 : 1; const g = take('gleaf' + s), u = take('leaf' + s); g.visible = u.visible = false; const c = (o: THREE.Object3D) => { const k = o.clone(); k.visible = true; return k }; out.push({ o: c(g), i: 0, s: d }); for (const i of [1, 2, 3]) out.push({ o: c(u), i, s: d }) }
     return out
   }, [scene])
   useEffect(() => { void loadLight(4, useApp.getState().quality === 'high') }, [])
-  useFrame(() => { moving.forEach(({ i, s }, n) => { const g = doors.current[n]; if (g) { const w = i ? (LEAF[1] - LEAF[0]) / 2 : (GLEAF[1] - GLEAF[0]) / 2; g.position.set(s * leaf(i) * (w - (i ? 0.1 : 0.06)), i ? i * FH : 0, leaf(i) > 0 ? -0.07 * Math.min(1, leaf(i) * 8) : 0) } }); glassFade.value = 1 })
+  useFrame(() => { moving.forEach(({ i, s }, n) => { const g = doors.current[n]; if (g) { const w = i ? (LEAF[1] - LEAF[0]) / 2 : (GLEAF[1] - GLEAF[0]) / 2; g.position.set(s * leaf(i) * (w - (i ? 0.1 : 0.06)), i ? i * FH : 0, leaf(i) > 0 ? -0.07 * Math.min(1, leaf(i) * 8) : 0) } }); glassFade.value = 1 - world.inside })
   return (
     <group>
       <primitive object={scene} /><Props file="ext.json" z={4} />
@@ -147,7 +147,7 @@ export function Street() {
 }
 /** After dark: warm pools under the street lamps and light spilling from each storey */
 function NightLights() {
-  const l = useRef<(THREE.PointLight | THREE.SpotLight)[]>([]), pts: [number, number, number, number][] = [[-11, 5.9, 12.4, 60], [1.5, 5.9, 12.4, 60], [13.6, 5.9, 12.4, 60], [-2.2, 3.2, 8.6, 26], [7.9, 9, 10.5, 24]]
+  const l = useRef<(THREE.PointLight | THREE.SpotLight)[]>([]), pts: [number, number, number, number][] = [[-11, 5.9, 12.4, 60], [-6, 5.9, 12.4, 60], [14, 5.9, 12.4, 60], [-2.2, 3.2, 8.6, 26], [7.9, 9, 10.5, 24]]
   const high = useApp((s) => s.quality === 'high'), list = high ? pts : pts.slice(1, 4)
   useFrame(() => { l.current.forEach((p, i) => { if (p && list[i]) { p.intensity = list[i][3] * Math.max(0, world.night - 0.2) * 1.25; p.visible = world.night > 0.2 } }) })
   return <>{list.map(([x, y, z], i) => <pointLight key={i} ref={(o) => { if (o) l.current[i] = o }} position={[x, y, z]} color={i < 3 ? '#ffc98a' : '#ffd6a0'} distance={22} decay={2} intensity={0} visible={false} />)}</>

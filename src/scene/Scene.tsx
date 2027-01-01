@@ -1,4 +1,5 @@
 'use client'
+import { audio } from '@/lib/audio'
 import { PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
@@ -25,7 +26,7 @@ const q = typeof location === 'undefined' ? null : new URLSearchParams(location.
 function Loaded({ on }: { on: () => void }) { useEffect(on, [on]); return null }
 function World() {
   const [stage, setStage] = useState(0), [built, setBuilt] = useState(false), lang = useApp((s) => s.lang), d = dict[lang], { gl, scene, camera } = useThree()
-  useEffect(() => { if (location.search.includes('stats')) Object.assign(window, { __info: gl.info, __world: world, __target: target, __scene: scene, __cam: camera, __light: light }) }, [gl, scene, camera])
+  useEffect(() => { if (location.search.includes('stats')) Object.assign(window, { __info: gl.info, __world: world, __target: target, __scene: scene, __cam: camera, __light: light, __audio: audio }) }, [gl, scene, camera])
   useEffect(() => {
     if (!built) return
     let id = 0, n = 0, t0 = performance.now()

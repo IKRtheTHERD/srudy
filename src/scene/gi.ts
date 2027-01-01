@@ -69,7 +69,8 @@ uniform vec3 uLamp; uniform float uDay, sDay, sLamp, vNz; uniform sampler2D lmDa
 varying vec2 vLm;
 #endif
 vec3 cubeAt(sampler3D t, vec3 p, float k){ p.z = (k*vNz + clamp(p.z*vNz, .5, vNz-.5))/(6.*vNz); return texture(t, p).rgb; }
-vec3 ambientCube(sampler3D t, vec3 p, vec3 n){ vec3 q = n*n; return q.x*cubeAt(t,p,n.x>0.?0.:1.) + q.y*cubeAt(t,p,n.y>0.?2.:3.) + q.z*cubeAt(t,p,n.z>0.?4.:5.); }
+vec3 ambientCube(sampler3D t, vec3 p, vec3 n){ vec3 q = n*n; vec3 a = cubeAt(t,p,0.), b = cubeAt(t,p,1.), c = cubeAt(t,p,2.), d = cubeAt(t,p,3.), e = cubeAt(t,p,4.), f = cubeAt(t,p,5.);
+  return mix(q.x*(n.x>0.?a:b) + q.y*(n.y>0.?c:d) + q.z*(n.z>0.?e:f), (a+b+c+d+e+f)/6., .35); } // part of the light wraps round: soft cloth, skin and small parts scatter it
 `
 const patched = new WeakSet<THREE.Material>()
 /** Replaces the diffuse part of image based light with the baked light; reflections stay, dimmed where the bake is dark */

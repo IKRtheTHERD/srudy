@@ -11,7 +11,7 @@ export const atmos = { uNight: { value: 0 }, uHaze: { value: new THREE.Color() }
 export const SKY_GLSL = /* glsl */ `
 uniform float uNight; uniform vec3 uSun;
 vec3 skyColor(vec3 d){
-  float h = max(d.y, 0.); vec3 day = mix(vec3(.72,.80,.88), vec3(.20,.40,.74), pow(h,.52)); day = mix(day, vec3(.13,.29,.62), smoothstep(.35,1.,h));
+  float h = max(d.y, 0.); vec3 day = mix(vec3(.66,.83,1.02), vec3(.20,.43,.84), pow(h,.52)); day = mix(day, vec3(.13,.29,.62), smoothstep(.35,1.,h));
   float s = max(dot(d,uSun),0.); day += vec3(1.,.82,.55)*(pow(s,7.)*.16 + pow(s,60.)*.30);
   vec3 nt = mix(vec3(.20,.13,.15), vec3(.018,.032,.085), pow(h,.36)); float w = max(dot(normalize(d.xz+1e-5), normalize(vec2(.35,-1.))),0.); nt += vec3(.55,.20,.07)*pow(w,2.5)*exp(-h*9.)*.75;
   return mix(day, nt, uNight);
@@ -48,13 +48,13 @@ export function Sky() {
   useEffect(() => { const l = sun.current; l.target = aim; l.shadow.mapSize.setScalar(high ? 3072 : 1536); l.shadow.map?.dispose(); l.shadow.map = null as never }, [high, aim])
   useFrame((s, dt) => {
     const w = world, n = w.night, l = sun.current; atmos.uNight.value = n; atmos.uTime.value += dt; atmos.uMap.value = w.map
-    atmos.uHaze.value.setRGB(0.66 * (1 - n) + 0.05 * n, 0.75 * (1 - n) + 0.045 * n, 0.85 * (1 - n) + 0.075 * n)
+    atmos.uHaze.value.setRGB(0.66 * (1 - n) + 0.05 * n, 0.82 * (1 - n) + 0.045 * n, 1.0 * (1 - n) + 0.075 * n)
     dome.current.position.copy(s.camera.position)
     // Baked light is mixed here, and nowhere else
     light.uDay.value = (1 - n) + n * 0.035; { const k = 0.72 + n * 0.28; light.uLamp.value.setRGB(k * (0.93 + n * 0.07), k * (1 + n * 0.0), k * THREE.MathUtils.lerp([1.3, 1.08, 0.95, 1.14][Math.max(0, w.floor)], 1.08, n)) } // the camera's white balance sits between daylight and the lamps
     l.intensity = SUN_POWER * (1 - THREE.MathUtils.smoothstep(n, 0, 0.55))
     const e = scene.userData.env as THREE.Texture[] | undefined; if (e) { const k = n > 0.5 ? 1 : 0; if (scene.environment !== e[k]) { scene.environment = e[k]; zones[4].env.value = e[k] } }
-    const ins = w.inside, ex = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.66, 1.1, n), [2.5, 2.7, 1.75, 1.65][Math.max(0, w.floor)], ins); gl.toneMappingExposure += (ex - gl.toneMappingExposure) * (1 - Math.exp(-dt * 5)); exposure.v = gl.toneMappingExposure
+    const ins = w.inside, ex = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.92, 1.15, n), [2.5, 2.7, 1.75, 1.65][Math.max(0, w.floor)], ins); gl.toneMappingExposure += (ex - gl.toneMappingExposure) * (1 - Math.exp(-dt * 5)); exposure.v = gl.toneMappingExposure
     // The shadow box hugs what is on screen: one storey indoors, the whole 32 m deep building outdoors
     const c = l.shadow.camera, f = Math.max(0, w.floor), box = ins > 0.01 ? 19.6 : 34, z = ins > 0.01 ? -9.5 : -4, y = ins > 0.01 ? f * FH + 1.5 : 7
     if (c.right !== box) { c.left = -box; c.right = box; c.top = box * (ins > 0.01 ? 0.86 : 0.9); c.bottom = -c.top; c.near = 1; c.far = 130; c.updateProjectionMatrix() }

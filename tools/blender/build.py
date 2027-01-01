@@ -146,6 +146,8 @@ def bake(tag,flt,spp):
     c=np.empty(len(pm.loops)*4,np.float32); pm.color_attributes['c'].data.foreach_get('color',c); c=c.reshape(-1,4,4)[...,:3].mean(1).reshape(NZ,NY,NX,6,3)
     print('baked',tag,'%.0fs'%(time.time()-t),'mean %.3f max %.2f'%(a.mean(),a.max())); return a,c
 def only(sky,sun,lamp): bg.inputs[1].default_value=1.25*sky; sl.energy=4.2*sun; [setattr(o,'hide_render',not lamp) for o in LO]; SL.hide_render=not sun
+for o in SC.objects:
+    if o.name.startswith(('signmain','P:signmain')): o.hide_render=True; print('left out of the bake',o.name)  # letters are cut out at run time, so the plate must not shade the wall
 only(1,0,0); A,cA=bake('sky',{'DIRECT','INDIRECT'},SPP); only(0,1,0); b_,c_=bake('sun',{'INDIRECT'},SPP); A+=b_; cA+=c_
 if LO: only(0,0,1); N_,cN=bake('lamps',{'DIRECT','INDIRECT'},SPP)
 else: N_,cN=A*0,cA*0

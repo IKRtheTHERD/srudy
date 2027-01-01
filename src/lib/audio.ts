@@ -45,7 +45,7 @@ class Engine {
     const rush = Math.min(1, Math.abs(world.speed) / 9), high = 1 - near(12, 24, t)
     set('wind', (1 - ins) * (0.16 + 0.34 * high + 0.5 * rush * (1 - near(24, 28, t))) * (1 - night * 0.5)); this.air.frequency.setTargetAtTime(700 + 2600 * rush + 900 * high, now, 0.5)
     set('city', (1 - ins * 0.94) * near(9, 24, t) * 0.75 * (1 - night * 0.55)); set('night', night * 0.9 * (1 - ins))
-    ;(['cafe', 'gym', 'hall', 'play'] as const).forEach((n, i) => set(n, f === i ? ins * [0.95, 0.8, 0.75, 0.8][i] : 0))
+    ;(['cafe', 'gym', 'hall', 'play'] as const).forEach((n, i) => set(n, f === i ? ins * [0.85, 1.35, 1.35, 0.95][i] : 0))
     this.belt?.g.gain.setTargetAtTime(f === 1 ? ins * 0.75 : 0, now, tc)
     const L = c.listener, [x, y, z] = world.cam, [dx, dy, dz] = world.look
     if (L.positionX) { const s = (p: AudioParam, v: number) => p.setTargetAtTime(v, now, 0.06); s(L.positionX, x); s(L.positionY, y); s(L.positionZ, z); s(L.forwardX, dx); s(L.forwardY, dy); s(L.forwardZ, dz) } else { L.setPosition(x, y, z); L.setOrientation(dx, dy, dz, 0, 1, 0) }
@@ -74,7 +74,7 @@ export const audio = {
     if (v) {
       try {
         if (!ac) { ac = new AudioContext(); e = new Engine(ac) }
-        await ac.resume(); e!.tick(true); e!.out.gain.setTargetAtTime(0.9, ac.currentTime, 0.4); clearInterval(iv); iv = setInterval(() => e!.tick(), 90); return true
+        await ac.resume(); e!.tick(true); e!.out.gain.setTargetAtTime(1.9, ac.currentTime, 0.4); clearInterval(iv); iv = setInterval(() => e!.tick(), 90); return true
       } catch { on = false; return false }
     }
     if (ac && e) { e.out.gain.setTargetAtTime(0, ac.currentTime, 0.08); clearInterval(iv); setTimeout(() => { if (!on) void ac?.suspend() }, 500) }

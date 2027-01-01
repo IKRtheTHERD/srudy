@@ -74,3 +74,5 @@ dialog[open] { animation: pop .3s cubic-bezier(.2,1.2,.4,1); }
 .map-tag { transform: translate(-50%, 14px); white-space: nowrap; background: var(--color-coal); color: #fff; font-weight: 600; font-size: 18px; padding: .35rem 1rem; border-radius: 10px; }
 .city-tag { white-space: nowrap; color: #fff; font-weight: 600; font-size: clamp(22px, 2.6vw, 38px); text-shadow: 0 2px 14px rgb(10 16 34 / .85); }
 @media (max-width: 760px) { .attrib { bottom: 74px; font-size: 11px; } }
+.fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .55s cubic-bezier(.2,.8,.2,1), opacity .35s; } .fold > div { overflow: hidden; min-height: 0; }
+.fold[data-shut='true'] { grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .55s cubic-bezier(.2,.8,.2,1), opacity .35s, visibility 0s .55s; }

@@ -73,7 +73,7 @@ export default function Gymnastic() {
     <>
       <Rings /><Beam /><Wheel /><Stretch /><LowBeam /><Bars />
       <group position={[2.45, 0.085, -1.9]} rotation-y={1.75}><Person who="shilan" id="coach" mark act={acts.clap} talk={0.8} tint={{ 1: '#2e5c86' }} /><Contact /></group>
-      <group position={[-2.6, 0, -12.1]} rotation-y={-2.4}><Person who="karwan" act={acts.explain} talk={1} tint={{ 1: '#23345c', 2: '#1c1f27' }} /><Contact /></group>
+      <group position={[-6.7, 0, -13.5]} rotation-y={2.0}><Person who="karwan" act={acts.explain} talk={1} tint={{ 1: '#23345c', 2: '#1c1f27' }} /><Contact /></group>
     </>
   )
 }

@@ -80,7 +80,7 @@ if c.get('hijab'):
     for j in range(NR+1):
         t=j/NR;row=[]
         for i in range(A):
-            a=2*math.pi*i/A;u=math.cos(a);q=math.sin(a)
+            a=2*math.pi*i/A+math.pi;u=math.cos(a);q=math.sin(a)
             op=(.86 if u>0 else 1.16)*abs(u)**1.5+.93*(1-abs(u)**1.5);th=op+(math.pi-op)*t
             d=(ax*math.cos(th)+(up*u+rt*q)*math.sin(th)).normalized();row.append([d,cast(d)])
         prof.append(row)
@@ -91,7 +91,7 @@ if c.get('hijab'):
     r=np.maximum(r,np.minimum(np.array([[x[1] for x in q] for q in prof]),cap)-.002);r[0]=np.maximum(r0,r[0]-.004)
     for j in range(NR+1):
         for i in range(A):
-            d=prof[j][i][0];t=j/NR;a=2*math.pi*i/A
+            d=prof[j][i][0];t=j/NR;a=2*math.pi*i/A+math.pi
             f=.0045*S*math.sin(t*22+2.2*math.sin(a*2)+a)*min(1,t*4)*(1-t)+.005*S*noise.noise(d*4)*min(1,t*4)
             roll=.006*S*(1 if j==1 else .0)
             V.append(C+d*(r[j][i]+.010*S+f+roll));UV.append((i/A*3,t*1.2))
@@ -106,7 +106,7 @@ if c.get('hijab'):
     for j in range(N):
         t=j/(N-1)
         for i in range(A):
-            a=2*math.pi*i/A;dx=math.sin(a);dy=-math.cos(a);fr=max(0,math.cos(a));side=abs(math.sin(a))
+            a=2*math.pi*i/A+math.pi;dx=math.sin(a);dy=-math.cos(a);fr=max(0,math.cos(a));side=abs(math.sin(a))
             topz=head.z+(.055-.064*fr**.7)*S;k_=min(1,t/.36);z=topz+(Z0-topz)*k_
             h=bodyT.ray_cast(Vector((dx*.4,cy+dy*.4,z)),Vector((-dx,-dy,0)));rn=(h[0]-Vector((0,cy,z))).length if h[0] else .06*S
             rn=min(rn,(.078 if z<head.z else .092)*S)+.010*S
@@ -152,24 +152,52 @@ if c.get('apron'):
     weights(ap,[w for w in ward if 'shoe' not in w['src']]);only(ap);m=ap.modifiers.new('s','SOLIDIFY');m.thickness=.004;m.offset=1;bpy.ops.object.modifier_apply(modifier='s')
     ward.append(ap);objs.append(ap)
 # --- remove skin hidden by clothing (and hair hidden by a scarf)
-T=tree(ward)
-def hide(o,reach,keepz=None):
+def hide(o,T,reach,tuck=.007):
     n=len(o.data.vertices);h=np.zeros(n,bool)
     for v in o.data.vertices:
         r=T.ray_cast(v.co+v.normal*.0005,v.normal,reach*S);r2=T.ray_cast(v.co-v.normal*.02*S,v.normal,.022*S)
         h[v.index]=bool(r[0]) or bool(r2[0])
+    full=h.copy()
     for _ in range(2):   # keep a margin near openings
         k=h.copy()
         for e in o.data.edges:
             a,b_=e.vertices
             if h[a]!=h[b_]: k[a]=k[b_]=False
         h=k
+    N_=[v.normal.copy() for v in o.data.vertices]
+    for i in np.nonzero(full&~h)[0]:   # and tuck that margin under the cloth, so it cannot poke through when a limb bends
+        d=N_[i]*(-tuck*S); o.data.vertices[i].co+=d
+        if o.data.shape_keys:
+            for q in o.data.shape_keys.key_blocks: q.data[i].co+=d
     drop(o,~h)
-hide(b,.05)
+# tops worn over the waistband: lift the hem clear of what is below, then remove the covered cloth
+over=[o for o in ward if any(x in o['src'] for x in('sweater','polo'))];low=[o for o in ward if any(x in o['src'] for x in('pants','skirt'))]
+if over and low:
+    TL=tree(low)
+    for o in over:
+        me_=o.data;D_=np.zeros(len(me_.vertices))
+        for v in me_.vertices:
+            r=TL.ray_cast(v.co-v.normal*.002,v.normal,.07*S)
+            if r[0] is not None and r[1].dot(v.normal)>-.2: D_[v.index]=r[3]+.006*S
+        E_=np.array([e.vertices[:] for e in me_.edges])
+        for _ in range(4): K=D_.copy();np.maximum.at(K,E_[:,0],D_[E_[:,1]]*.8);np.maximum.at(K,E_[:,1],D_[E_[:,0]]*.8);D_=K
+        NN=[v.normal.copy() for v in me_.vertices]
+        for i,d in enumerate(D_): me_.vertices[i].co+=Vector((NN[i].x,NN[i].y,0))*float(d)
+        me_.update()
+    TO=tree(over)
+    for o in low: hide(o,TO,.06,.010)
+T=tree(ward)
+hide(b,T,.05)
 if c.get('hijab') and 1:   # anything of the head behind the scarf
     k=np.ones(len(b.data.vertices),bool)
     for v in b.data.vertices:
         if v.co.z>head.z+.01*S and v.co.y>C.y+.05*S:k[v.index]=False
+    drop(b,k)
+    k=np.ones(len(b.data.vertices),bool);hz=max(v.co.z for v in b.data.vertices)   # and the crown, which would show through at the front edge
+    for v in b.data.vertices:
+        if v.co.z>hz-.05*S:
+            h=T.ray_cast(v.co-v.normal*.01*S,v.normal,.05*S)
+            if h[0]: v.co-=v.normal*(.011*S); k[v.index]=v.co.z<hz-.022*S
     drop(b,k)
 for o in objs:
     if o['src']=='teeth_base': only(o);o.shape_key_clear();m=o.modifiers.new('d','DECIMATE');m.ratio=.16;bpy.ops.object.modifier_apply(modifier='d')
