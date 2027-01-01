@@ -97,7 +97,7 @@ export default function Experience() {
         </section>
 
         {([[6, d.map], [7, d.exterior]] as const).map(([n, x]) => (
-          <section key={n} className="panel inset-x-3 bottom-[104px] max-w-[26rem] rounded-[26px] bg-coal p-5 text-white sm:inset-x-auto sm:bottom-[12svh] sm:start-[4vw] sm:p-7" data-on={on(n)}>
+          <section key={n} className="panel inset-x-3 bottom-[122px] max-w-[26rem] rounded-[26px] bg-coal p-5 text-white sm:inset-x-auto sm:bottom-[12svh] sm:start-[4vw] sm:p-7" data-on={on(n)}>
             <h2 className="text-[clamp(1.7rem,2.6vw,2.3rem)] font-semibold leading-[1.1] tracking-[-.02em]">{x.title}</h2>
             <p className="mt-2.5 text-[1.08rem] leading-relaxed">{x.text}</p>
           </section>

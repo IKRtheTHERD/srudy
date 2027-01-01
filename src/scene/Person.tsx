@@ -1,5 +1,5 @@
 'use client'
-import { useGLTF } from '@react-three/drei'
+import { useModel } from './model'
 import { useContext, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -16,13 +16,13 @@ export type Tint = Partial<Record<1 | 2 | 3 | 4, string>>
 export const personUrl = (w: Who, high: boolean) => base(`people/${w}${high ? '' : '.lo'}.glb`)
 /** Everyone on a floor, asked for together: components that suspend one after another would otherwise queue up */
 const casts: Who[][] = [['barista', 'host', 'mona', 'lana', 'karwan', 'baba', 'aram', 'shilan'], ['aram', 'coach', 'dilan', 'karwan', 'shilan'], ['aram', 'boyA', 'coach', 'dilan', 'girlA', 'girlB', 'karwan', 'shilan'], ['baba', 'boyA', 'boyB', 'girlA', 'girlB', 'girlC', 'lana', 'mona']]
-export const callCast = (i: number, high: boolean) => casts[i].forEach((w) => useGLTF.preload(personUrl(w, high), false, true))
+export const callCast = (i: number, high: boolean) => casts[i].forEach((w) => useModel.preload(personUrl(w, high)))
 export type Act = (r: Rig, t: number, dt: number) => void
 
 const GREY = new Set<Who>(['baba']), BROWN = new Set<Who>(['lana', 'coach', 'girlA', 'boyB'])
 function materialFor(src: THREE.MeshStandardMaterial, zone: number, who: Who, tint?: Tint) {
   const m = src.clone(), hair = src.name === 'hair'; m.envMapIntensity = hair ? 0.35 : 0.55
-  if (hair) { m.transparent = false; m.alphaTest = 0.42; m.alphaToCoverage = useApp.getState().quality !== 'high'; // needs multisampling, which the high quality path does not use
+  if (hair) { m.transparent = false; m.alphaTest = 0.42; m.alphaToCoverage = false
     m.side = THREE.DoubleSide; m.userData.key = 'hair' } else { m.side = THREE.FrontSide; m.userData.key = 'skin' }
   const cols = [1, 2, 3, 4].map((i) => new THREE.Color(tint?.[i as 1] ?? '#000')), on = new THREE.Vector4(...[1, 2, 3, 4].map((i) => (tint?.[i as 1] ? 1 : 0)) as [number, number, number, number])
   return bakeLit(m, zone, false, hair ? undefined : (s) => {
@@ -41,7 +41,7 @@ function materialFor(src: THREE.MeshStandardMaterial, zone: number, who: Who, ti
 const noise = (t: number, s: number) => Math.sin(t * 1.3 + s) * 0.5 + Math.sin(t * 2.71 + s * 3.1) * 0.3 + Math.sin(t * 5.3 + s * 7.7) * 0.2
 export function Person({ who, act, pos = [0, 0, 0], rot = 0, id, sfx, mark, tint, size = 1, talk = 0, onTap, holder }: { who: Who; act: Act; pos?: P3; rot?: number; id?: string; sfx?: Sfx; mark?: boolean; tint?: Tint; size?: number; talk?: number; onTap?: () => void; holder?: RefObject<THREE.Group | null> }) {
   const high = useApp((s) => s.quality === 'high'), floor = useContext(FloorCtx), zone = floor < 0 ? 4 : floor
-  const { scene } = useGLTF(personUrl(who, high), false, true)
+  const { scene } = useModel(personUrl(who, high))
   const rig = useMemo(() => {
     const o = clone(scene); const ms = new Map<THREE.Material, THREE.Material>()
     o.traverse((n) => { const m = n as THREE.SkinnedMesh; if (m.isMesh) { const s = m.material as THREE.MeshStandardMaterial; if (!ms.has(s)) ms.set(s, materialFor(s, zone, who, tint)); m.material = ms.get(s)!; m.castShadow = m.receiveShadow = true } })

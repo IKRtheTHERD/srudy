@@ -1,5 +1,5 @@
 'use client'
-import { useGLTF } from '@react-three/drei'
+import { useModel } from './model'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
@@ -37,7 +37,7 @@ function adopt(src: THREE.Material, z: number) {
 }
 /** All copies of every prop on a floor, one draw call per material */
 export function Props({ file, z, skip }: { file: string; z: number; skip?: string[] }) {
-  const { inst } = useLoader(Json, file) as Inst, { scene } = useGLTF(base('props.glb'), false, true)
+  const { inst } = useLoader(Json, file) as Inst, { scene } = useModel(base('props.glb'))
   const list = useMemo(() => {
     scene.updateMatrixWorld(true); const out: THREE.InstancedMesh[] = [], a = new THREE.Matrix4(), b = new THREE.Matrix4()
     for (const [n, v] of Object.entries(inst)) {
@@ -52,7 +52,7 @@ export function Props({ file, z, skip }: { file: string; z: number; skip?: strin
 const blocked = new Set(['glass', 'sign'])
 /** Turns a raw export into lit meshes: group L carries lightmap coordinates, group D is lit from the irradiance volume */
 function useStatic(file: string, z: number) {
-  const { scene } = useGLTF(base(file), false, true)
+  const { scene } = useModel(base(file))
   return useMemo(() => {
     const mirrors: THREE.Mesh[] = []
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const n = (m.material as THREE.Material).name; if (n === 'mirror') mirrors.push(m); if (blocked.has(n) || m.userData.done) return; m.userData.done = true; const lm = under(m, 'L'); m.material = mat(n, z, lm && !!m.geometry.attributes.uv1); if (THIN.has(n)) m.material.side = THREE.DoubleSide; m.castShadow = n !== 'led' && n !== 'ledcool' && n !== 'bulb'; m.receiveShadow = true; })
@@ -144,7 +144,7 @@ export function Storey({ i, children }: { i: number; children: ReactNode }) {
 /** Kerbs, paving, palms, street trees, lamps and parked vehicles */
 const cars: [string, number, number, number, string][] = [['pickup', 22.5, 9.4, Math.PI / 2, '#e9e8e4'], ['car', 31, 9.6, Math.PI / 2, '#5d6670'], ['car', -11.5, 12.7, -Math.PI / 2, '#c9c6bf'], ['pickup', 6, 26.8, Math.PI / 2, '#39424e'], ['car', -24.5, -11, Math.PI, '#7c2f28'], ['car', 41.5, -12, 0.05, '#dedcd6']]
 export function Street() {
-  const { scene } = useStatic('street.glb', 4), { scene: lib } = useGLTF(base('props.glb'), false, true), g = useRef<THREE.Group>(null)
+  const { scene } = useStatic('street.glb', 4), { scene: lib } = useModel(base('props.glb')), g = useRef<THREE.Group>(null)
   const fleet = useMemo(() => cars.map(([n, x, z, r, c]) => { const o = lib.getObjectByName(n)!.clone(); o.traverse((k) => { const m = k as THREE.Mesh; if (!m.isMesh) return; const s = m.material as THREE.Material; if (s.name === 'paint') { const p = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.06 }); p.userData.key = 'paint'; m.material = bakeLit(p, 4, false) } else m.material = adopt(s, 4); m.castShadow = m.receiveShadow = true }); const w = new THREE.Group(); w.add(o); w.position.set(x, -0.47, z); w.rotation.y = r; return w }), [lib])
   const glow = useMemo(() => zones[4].mats.get('lampglow') ?? mat('lampglow', 4), [])
   useFrame(() => { if (g.current) g.current.visible = world.t > 15; const m = glow as THREE.MeshStandardMaterial; if (m.emissive) { m.emissive.set('#ffd9a0'); m.emissiveIntensity = world.night * 7 } })
