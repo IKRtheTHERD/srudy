@@ -4,6 +4,9 @@
 @import '@fontsource-variable/noto-kufi-arabic';
 @import '@fontsource/yellowtail';
 
+@custom-variant short (@media (max-height: 520px));
+@custom-variant low (@media (max-height: 640px));
+
 @theme {
   --color-ink: #1b1f28; --color-coal: #232a3a; --color-gold: #f5a81c; --color-leaf: #46c23c; --color-paper: #fffaf1;
   --font-sans: 'Outfit Variable', 'Vazirmatn Variable', system-ui, sans-serif;

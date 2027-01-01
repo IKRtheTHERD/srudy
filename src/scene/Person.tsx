@@ -1,6 +1,6 @@
 'use client'
 import { useModel } from './model'
-import { useContext, useMemo, useRef, type RefObject } from 'react'
+import { Component, useContext, useMemo, useRef, type ComponentProps, type ReactNode, type RefObject } from 'react'
 import * as THREE from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { Sfx } from '@/lib/audio'
@@ -39,7 +39,14 @@ function materialFor(src: THREE.MeshStandardMaterial, zone: number, who: Who, ti
 }
 
 const noise = (t: number, s: number) => Math.sin(t * 1.3 + s) * 0.5 + Math.sin(t * 2.71 + s * 3.1) * 0.3 + Math.sin(t * 5.3 + s * 7.7) * 0.2
-export function Person({ who, act, pos = [0, 0, 0], rot = 0, id, sfx, mark, tint, size = 1, talk = 0, onTap, holder }: { who: Who; act: Act; pos?: P3; rot?: number; id?: string; sfx?: Sfx; mark?: boolean; tint?: Tint; size?: number; talk?: number; onTap?: () => void; holder?: RefObject<THREE.Group | null> }) {
+/** One person who cannot load leaves an empty spot, not an empty site */
+class Skip extends Component<{ children: ReactNode }, { bad: boolean }> {
+  state = { bad: false }
+  static getDerivedStateFromError() { return { bad: true } }
+  render() { return this.state.bad ? null : this.props.children }
+}
+export const Person = (p: ComponentProps<typeof Body>) => <Skip><Body {...p} /></Skip>
+function Body({ who, act, pos = [0, 0, 0], rot = 0, id, sfx, mark, tint, size = 1, talk = 0, onTap, holder }: { who: Who; act: Act; pos?: P3; rot?: number; id?: string; sfx?: Sfx; mark?: boolean; tint?: Tint; size?: number; talk?: number; onTap?: () => void; holder?: RefObject<THREE.Group | null> }) {
   const high = useApp((s) => s.quality === 'high'), floor = useContext(FloorCtx), zone = floor < 0 ? 4 : floor
   const { scene } = useModel(personUrl(who, high))
   const rig = useMemo(() => {

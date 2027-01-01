@@ -97,19 +97,19 @@ export default function Experience() {
         </section>
 
         {([[6, d.map], [7, d.exterior]] as const).map(([n, x]) => (
-          <section key={n} className="panel inset-x-3 bottom-[122px] max-w-[26rem] rounded-[26px] bg-coal p-5 text-white sm:inset-x-auto sm:bottom-[12svh] sm:start-[4vw] sm:p-7" data-on={on(n)}>
+          <section key={n} className="panel inset-x-3 bottom-[122px] max-w-[26rem] rounded-[26px] bg-coal p-5 text-white sm:inset-x-auto sm:bottom-[12svh] sm:start-[4vw] sm:p-7 short:max-w-[17rem] short:!p-4" data-on={on(n)}>
             <h2 className="text-[clamp(1.7rem,2.6vw,2.3rem)] font-semibold leading-[1.1] tracking-[-.02em]">{x.title}</h2>
             <p className="mt-2.5 text-[1.08rem] leading-relaxed">{x.text}</p>
           </section>
         ))}
 
         {floors.map((f, i) => (
-          <section key={f} className="panel inset-x-3 bottom-[84px] sm:inset-x-auto sm:start-[4vw] sm:bottom-[9svh] sm:w-[21rem]" data-on={on(i + 1)}>
-            <div className="card p-5 sm:p-7">
+          <section key={f} className="panel inset-x-3 bottom-[84px] sm:inset-x-auto sm:start-[4vw] sm:bottom-[9svh] sm:w-[21rem] short:bottom-3 short:w-[17rem]" data-on={on(i + 1)}>
+            <div className="card p-5 sm:p-7 short:p-4">
               <h2 className="whitespace-nowrap text-[1.7rem] font-semibold leading-none sm:text-[1.8rem]"><span className="plate"><span className="pb-1">{d.floors[f].name}</span></span></h2>
               <div className="fold" data-shut={close}><div>
-                <p className="mt-4 text-[1.05rem] leading-relaxed sm:mt-5 sm:text-[1.12rem]">{d.floors[f].text}</p>
-                {!touched && <p className="mt-4 text-[15px] leading-snug text-[#5b5f6b] max-sm:hidden">{d.hint}</p>}
+                <p className="mt-4 text-[1.05rem] leading-relaxed short:hidden sm:mt-5 sm:text-[1.12rem]">{d.floors[f].text}</p>
+                {!touched && <p className="mt-4 text-[15px] leading-snug text-[#5b5f6b] max-sm:hidden short:hidden">{d.hint}</p>}
                 <p className="mt-4 text-[14px] leading-snug text-[#5b5f6b]">{d.concept}</p>
               </div></div>
               {f !== 'cafe' && <button className="btn btn-gold mt-4 w-full sm:mt-5" onClick={() => { audio.sfx('click'); set({ contact: f }) }}>{d.contact[f]}</button>}
@@ -117,15 +117,15 @@ export default function Experience() {
           </section>
         ))}
 
-        <section className="panel inset-x-5 bottom-[96px] text-white sm:bottom-[8svh] sm:start-[5vw] sm:end-auto sm:max-w-[40rem]" data-on={on(5)}>
-          <p className="mb-3 max-sm:hidden"><span className="plate text-lg font-semibold"><span className="py-0.5">{d.soon}</span></span></p>
-          <h2 className="text-[clamp(2.6rem,5.4vw,4.6rem)] font-semibold leading-[1.02] tracking-[-.025em]">{d.end.title}</h2>
-          <p className="mt-3 text-lg leading-relaxed sm:text-xl">{d.end.text}</p>
-          <p className="mt-4 flex flex-wrap items-center gap-x-3 text-lg font-medium"><Pin /><span>{d.end.address}</span></p>
-          <a className="btn btn-gold mt-5" href={mapsUrl} target="_blank" rel="noopener">{d.end.directions}</a>
-          <p className="mt-6 font-medium">{d.end.talk}</p>
+        <section className="panel inset-x-5 bottom-[96px] text-white sm:bottom-[8svh] sm:start-[5vw] sm:end-auto sm:max-w-[40rem] short:bottom-3" data-on={on(5)}>
+          <p className="mb-3 max-sm:hidden low:hidden"><span className="plate text-lg font-semibold"><span className="py-0.5">{d.soon}</span></span></p>
+          <h2 className="text-[clamp(2.6rem,5.4vw,4.6rem)] font-semibold leading-[1.02] tracking-[-.025em] short:text-[2rem]">{d.end.title}</h2>
+          <p className="mt-3 text-lg leading-relaxed short:hidden sm:text-xl">{d.end.text}</p>
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 short:mt-2 text-lg font-medium"><Pin /><span>{d.end.address}</span></p>
+          <a className="btn btn-gold mt-5 short:mt-3" href={mapsUrl} target="_blank" rel="noopener">{d.end.directions}</a>
+          <p className="mt-6 font-medium short:mt-3">{d.end.talk}</p>
           <div className="mt-2.5 flex flex-wrap gap-2.5">{(['gym', 'gymnastic', 'playground'] as ContactFloor[]).map((f) => <button key={f} className="btn btn-line !px-4 max-sm:min-h-[46px] max-sm:!px-3" aria-label={d.contact[f]} onClick={() => set({ contact: f })}><FloorIcon id={f} size={28} /><span className="max-sm:text-[15px]">{d.floors[f].name}</span></button>)}</div>
-          <p className="mt-5 text-[15px]"><a className="underline underline-offset-4" href="./credits.html" target="_blank" rel="noopener">{d.credits}</a></p>
+          <p className="mt-5 text-[15px] short:mt-2"><a className="underline underline-offset-4" href="./credits.html" target="_blank" rel="noopener">{d.credits}</a></p>
         </section>
 
         <p className="attrib" dir="ltr" lang="en" style={{ opacity: on(0) || on(6) || on(7) ? 1 : 0 }}>Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Microsoft footprints. Contains modified Copernicus Sentinel data 2026. Terrain: Mapzen/AWS.</p>
@@ -137,7 +137,7 @@ export default function Experience() {
       <div ref={veil} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[15] bg-coal opacity-0 transition-opacity duration-300" />
       <div className="scrim fixed inset-0 z-30 flex flex-col items-center justify-end px-5 pb-[9svh] text-center text-white transition-opacity duration-700" style={{ opacity: entered ? 0 : 1, visibility: entered ? 'hidden' : 'visible', transitionProperty: 'opacity, visibility', background: ready ? undefined : '#232a3a' }}>
         <div className="absolute inset-x-0 top-0 flex justify-center p-4 sm:justify-end sm:p-5">{langPicker}</div>
-        <div className={ready ? 'rounded-[28px] bg-coal px-12 pb-6 pt-7' : 'pb-6'}><Logo size={ready ? 1.7 : 2.1} /></div>
+        <div className={'short:origin-bottom short:scale-[.6] ' + (ready ? 'rounded-[28px] bg-coal px-12 pb-6 pt-7' : 'pb-6')}><Logo size={ready ? 1.7 : 2.1} /></div>
         <p className="mt-5 text-2xl font-semibold sm:text-3xl">{d.tagline}</p>
         <p className="mt-2 max-w-[34rem] text-lg leading-relaxed sm:text-xl">{d.intro}</p>
         <div className="mt-6 flex min-h-[112px] flex-wrap items-start justify-center gap-3 sm:min-h-[50px]" aria-live="polite">
